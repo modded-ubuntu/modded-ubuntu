@@ -68,41 +68,6 @@ ask_install_password() {
   done
 }
 
-check_x11_app() {
-  local answer
-  if [ "${OPT_DISPLAY:-x11}" = vnc ]; then
-    return 0
-  fi
-  if x11_app_installed; then
-    return 0
-  fi
-
-  warn "The Termux:X11 app is not installed. The desktop cannot open without it."
-  if [ -t 0 ] && [ "$OPT_YES" = 0 ]; then
-    printf '\n  Open this page and install the universal APK:\n'
-    printf '    %s\n\n' "$TERMUX_X11_URL"
-    if have termux-open-url; then
-      printf '  Opening the page now.\n'
-      termux-open-url "$TERMUX_X11_URL" >/dev/null 2>&1 || true
-    fi
-    printf '  Press Enter when the app is installed, or type s to skip: '
-    read -r answer || return 0
-    case "${answer:-}" in
-      s|S|skip)
-        warn "Skipping the app. Install it later with: mu x11-apk"
-        return 0
-        ;;
-    esac
-    if x11_app_installed; then
-      log "Termux:X11 app found."
-      return 0
-    fi
-    warn "Still not found. Install it with: mu x11-apk, then start with: mu start"
-    return 0
-  fi
-  printf '  Install it later with: mu x11-apk\n'
-}
-
 next_steps() {
   printf '\n%sUbuntu is ready.%s\n\n' "$G" "$N"
   if [ "${CFG_DISPLAY:-x11}" != vnc ] && ! x11_app_installed; then
@@ -122,17 +87,18 @@ next_steps() {
   printf 'mu is short for modded-ubuntu. modded also works.\n\n'
 }
 
-on_install_error() {
+on_install_exit() {
   local rc=$?
+  if [ "$rc" -eq 0 ]; then
+    return 0
+  fi
   printf '\n'
   err "Install stopped (exit $rc)."
   printf '  Log: %s\n' "$MODDED_LOG"
   printf '  See what failed: mu logs\n'
-  if [ -n "${OPT_USER:-}" ]; then
-    printf '  Fix the cause, then resume: bash install.sh --resume --yes --user %s\n' "$OPT_USER"
-  else
-    printf '  Fix the cause, then resume: bash install.sh --resume --yes\n'
-  fi
+  printf '  Fix the cause, then resume:\n'
+  printf '    bash install.sh --resume --yes --user %s --password '\''your password'\''\n' "${OPT_USER:-yourname}"
+  printf '  If the Ubuntu user already exists, you can leave out --password.\n'
 }
 
 install_main() {
@@ -161,7 +127,7 @@ install_main() {
   ensure_dirs
   touch "$MODDED_LOG"
   exec > >(tee -a "$MODDED_LOG") 2>&1
-  trap on_install_error ERR
+  trap on_install_exit EXIT
 
   if container_exists "$OPT_CONTAINER" &&
     container_configured "$OPT_CONTAINER" &&
@@ -173,9 +139,9 @@ install_main() {
     return 0
   fi
 
+  welcome
   preflight
 
-  welcome
   ask_install_user
   ask_install_password
 

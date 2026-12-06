@@ -31,9 +31,9 @@
 - `remove` stops the desktop and removes the old `~/.sound` file.
 - A resumed install that has to create the user now requires `--password` instead of leaving the account passwordless.
 - `bash install.sh --yes` now defaults to the valid `ubuntu` user.
-- The installer is guided: a short welcome, username and password with confirmation, then the app menu. Invalid menu input is re-asked, and `q` cancels without changing anything.
+- The installer is guided: a short welcome, username and password with confirmation, then the app, display, GPU, and theme choices. Invalid menu input is re-asked, and `q` cancels without changing anything.
 - The installer checks for the Termux:X11 app before the long download and offers the download page instead of failing later at `mu start`.
-- A failed install prints the log path and the exact `--resume` command.
+- A failed install prints the log path and the exact `--resume` command, including when it stops on a validation error.
 - `mu doctor` ends with a "What to do" list and separates failures from notes.
 - `mu status` is a readable summary that ends with the next command.
 - `mu apps` lists the available apps. `mu apps install` accepts spaces and rejects unknown names.

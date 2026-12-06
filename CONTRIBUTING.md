@@ -21,10 +21,10 @@ If you change a command, update `README.md` and `docs/TROUBLESHOOTING.md`.
 
 If you change an install step, run it on a device when possible and paste the evidence in the pull request:
 
-- `modded doctor`
-- `modded status`
+- `mu doctor`
+- `mu status`
 - a screenshot of the desktop
-- the exit code of `modded install --yes --minimal`
+- the exit code of `mu install --yes --minimal --user test --password testpass`
 
 ## Style
 

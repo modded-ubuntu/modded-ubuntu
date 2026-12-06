@@ -51,14 +51,16 @@ cd modded-ubuntu
 bash install.sh
 ```
 
-The installer asks four things:
+The installer asks six things:
 
 1. An Ubuntu username. Press Enter for `ubuntu`.
 2. A password, typed twice. Nothing shows while you type; that is normal.
 3. A browser, a code editor, and a media player. Press Enter for Firefox, no editor, and no player.
-4. Whether to install themes and wallpapers. Press Enter for yes.
+4. Where the desktop should appear: this phone with Termux:X11, another device with VNC, or both. Press Enter for this phone.
+5. GPU acceleration: off, auto, or on. Press Enter for off.
+6. Whether to install themes and wallpapers. Press Enter for yes.
 
-It then checks for the Termux:X11 app, installs the container, XFCE, audio, and the `mu` command. The first install takes 20 to 60 minutes. If it stops, the last lines tell you the log path and the exact command to resume.
+If you chose Termux:X11, it then checks for the app and opens the download page if the app is missing. It installs the container, XFCE, audio, and the `mu` command. The first install takes 20 to 60 minutes. If it stops, the last lines tell you the log path and the exact command to resume.
 
 Rerunning the installer on a finished install only refreshes the commands; it does not touch the container.
 

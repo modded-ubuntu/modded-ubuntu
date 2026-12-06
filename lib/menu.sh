@@ -72,6 +72,73 @@ menu_ask_media() {
   done
 }
 
+menu_ask_display() {
+  local answer
+  if [ "${OPT_DISPLAY_SET:-0}" = 1 ]; then
+    return 0
+  fi
+  while :; do
+    printf '\n  Display\n'
+    printf '    1  On this phone, in Termux:X11 (default)\n'
+    printf '    2  On another device, with VNC\n'
+    printf '    3  Both\n'
+    printf '  Choice [1]: '
+    read -r answer || return 1
+    case "${answer:-1}" in
+      1|phone|x11)     OPT_DISPLAY=x11; OPT_DISPLAY_SET=1; return 0 ;;
+      2|remote|vnc)    OPT_DISPLAY=vnc; OPT_DISPLAY_SET=1; return 0 ;;
+      3|both|b)        OPT_DISPLAY=both; OPT_DISPLAY_SET=1; return 0 ;;
+      q|Q|quit|cancel) return 2 ;;
+      *) printf '  Enter 1, 2, or 3. Press Enter for this phone.\n' ;;
+    esac
+  done
+}
+
+menu_ask_gpu() {
+  local answer
+  if [ "${OPT_GPU_SET:-0}" = 1 ]; then
+    return 0
+  fi
+  while :; do
+    printf '\n  GPU acceleration\n'
+    printf '    1  Off (default, works everywhere)\n'
+    printf '    2  Auto (only if virglrenderer-android is installed)\n'
+    printf '    3  On (try virgl; it can make the desktop unstable)\n'
+    printf '  Choice [1]: '
+    read -r answer || return 1
+    case "${answer:-1}" in
+      1|off)           OPT_GPU=off; OPT_GPU_SET=1; return 0 ;;
+      2|auto)          OPT_GPU=auto; OPT_GPU_SET=1; return 0 ;;
+      3|on|virgl)      OPT_GPU=virgl; OPT_GPU_SET=1; return 0 ;;
+      q|Q|quit|cancel) return 2 ;;
+      *) printf '  Enter 1, 2, or 3. Press Enter for off.\n' ;;
+    esac
+  done
+}
+
+menu_summary() {
+  local answer apps display gpu
+  apps="$(printf '%s' "${OPT_APPS:-}" | tr ',' ' ')"
+  case "${OPT_DISPLAY:-x11}" in
+    vnc) display="remote, with VNC" ;;
+    both) display="this phone and VNC" ;;
+    *) display="this phone, in Termux:X11" ;;
+  esac
+  gpu="${OPT_GPU:-off}"
+  printf '\n  Summary\n'
+  printf '    Apps      %s\n' "${apps:-none}"
+  printf '    Display   %s\n' "$display"
+  printf '    GPU       %s\n' "$gpu"
+  printf '    Themes    %s\n' "$([ "${OPT_THEMES:-1}" = 1 ] && printf yes || printf no)"
+  printf '    Audio     automatic\n'
+  printf '    Microphone off, turn on later with: mu mic on\n'
+  printf '\n  Press Enter to install, or type q to cancel: '
+  read -r answer || return 1
+  case "${answer:-}" in
+    q|Q|quit|cancel) return 2 ;;
+  esac
+}
+
 menu_ask_themes() {
   local answer
   if [ "${OPT_THEMES_SET:-0}" = 1 ]; then
@@ -91,21 +158,6 @@ menu_ask_themes() {
   done
 }
 
-menu_summary() {
-  local answer apps
-  apps="$(printf '%s' "${OPT_APPS:-}" | tr ',' ' ')"
-  printf '\n  Summary\n'
-  printf '    Apps      %s\n' "${apps:-none}"
-  printf '    Themes    %s\n' "$([ "${OPT_THEMES:-1}" = 1 ] && printf yes || printf no)"
-  printf '    Audio     automatic\n'
-  printf '    Microphone off, turn on later with: mu mic on\n'
-  printf '\n  Press Enter to install, or type q to cancel: '
-  read -r answer || return 1
-  case "${answer:-}" in
-    q|Q|quit|cancel) return 2 ;;
-  esac
-}
-
 choose_options() {
   local -a selected=()
   local group app
@@ -120,6 +172,8 @@ choose_options() {
   menu_ask_browser || return $?
   menu_ask_ide || return $?
   menu_ask_media || return $?
+  menu_ask_display || return $?
+  menu_ask_gpu || return $?
   menu_ask_themes || return $?
 
   for group in "$MENU_BROWSER" "$MENU_IDE" "$MENU_MEDIA"; do

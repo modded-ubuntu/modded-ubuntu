@@ -44,8 +44,20 @@ have() { command -v "$1" >/dev/null 2>&1; }
 step() { printf '\n%s==>%s %s\n' "$B" "$N" "$*"; }
 
 x11_app_installed() {
-  { pm list packages 2>/dev/null; cmd package list packages 2>/dev/null; } |
-    tr -d '\r' | grep -qx 'package:com.termux.x11'
+  if { pm list packages 2>/dev/null; cmd package list packages 2>/dev/null; } |
+    tr -d '\r' | grep -qx 'package:com.termux.x11'; then
+    return 0
+  fi
+  if pm path com.termux.x11 >/dev/null 2>&1; then
+    return 0
+  fi
+  if cmd package path com.termux.x11 >/dev/null 2>&1; then
+    return 0
+  fi
+  if dumpsys package com.termux.x11 2>/dev/null | grep -q 'versionName='; then
+    return 0
+  fi
+  return 1
 }
 
 
@@ -59,6 +71,7 @@ require_termux() {
 }
 
 ensure_dirs() {
+  [ -n "${HOME:-}" ] || die "HOME is not set. Open Termux and try again."
   mkdir -p "$MODDED_HOME" "$MODDED_CONFIG_DIR" "$MODDED_STATE_DIR" "$MODDED_RUN_DIR"
 }
 
@@ -132,7 +145,9 @@ normalize_list() {
 }
 
 free_space_mb() {
-  df -Pk "${1:-$HOME}" 2>/dev/null | awk 'NR==2 { print int($4 / 1024) }'
+  local path=${1:-$HOME}
+  [ -n "$path" ] || return 0
+  df -Pk "$path" 2>/dev/null | awk 'NR==2 { print int($4 / 1024) }'
 }
 
 android_sdk() { getprop ro.build.version.sdk 2>/dev/null || printf '0'; }

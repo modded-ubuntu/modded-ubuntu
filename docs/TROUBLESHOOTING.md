@@ -51,7 +51,7 @@ If the connection drops, the install stops. Reconnect, then run:
 
 ```bash
 mu status
-mu install --resume --yes --user yourname
+mu install --resume --yes --user yourname --password 'your password'
 ```
 
 ## Termux:X11 shows a black screen
@@ -72,7 +72,7 @@ ls -l "$TMPDIR/.X11-unix"
 If only the cursor is visible, the Termux:X11 app and the `termux-x11-nightly` package are probably from different nightly builds. Reinstall the matching package and restart:
 
 ```bash
-mu install --resume --yes --user yourname
+mu install --resume --yes --user yourname --password 'your password'
 mu stop
 mu start
 ```
