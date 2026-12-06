@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master, "v3*"]
+  pull_request:
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Syntax
+        run: bash tests/syntax.sh
+      - name: Unit tests
+        run: bash tests/run.sh
+      - name: ShellCheck
+        run: shellcheck -x install.sh modded setup.sh remove.sh lib/*.sh scripts/*.sh tests/*.sh
+      - name: Version consistency
+        run: |
+          test "$(cat VERSION)" = "3.0.0"
+          grep -q "3.0.0" CHANGELOG.md
+          grep -q "3.0.0" README.md

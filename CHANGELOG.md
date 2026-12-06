@@ -1,57 +1,94 @@
-## Changelog
+# Changelog
+
+## [3.0.0] - 2026-12-06
+
+This is a full rewrite of the installer and the runtime commands. It replaces the two-phase VNC-only setup with a single, idempotent, Termux:X11-first release.
+
+### Added
+
+- `install.sh` with flags for user, password, distro, container, desktop, display, GPU, apps, themes, resume, and non-interactive installs.
+- `modded` CLI with `install`, `start`, `stop`, `restart`, `status`, `shell`, `doctor`, `update`, `backup`, `restore`, `reset`, `remove`, `gpu`, `apps`, `logs`, and `version`.
+- Termux:X11 as the default display path, with VNC as an optional remote mode.
+- PulseAudio startup with AAudio, a SLES fallback, a TCP bridge on 127.0.0.1:4713, and `XDG_RUNTIME_DIR` handling.
+- Optional virgl acceleration through `virgl_test_server_android`.
+- `modded doctor` checks for Android, Termux, proot-distro, the container, X11, audio, and inside-container tools.
+- `modded backup`, `restore`, and `reset` built on proot-distro 5.x.
+- `modded update` that pulls the source, refreshes the installed scripts, and re-applies the bootstrap.
+- Preflight checks for Android version, ABI, free space, proot-distro version, and Android background restrictions.
+- SHA-256 checksums for theme, font, icon, and wallpaper downloads.
+- GitHub Actions for ShellCheck, syntax checks, unit tests, and version consistency.
+- Issue templates, a pull request template, `CONTRIBUTING.md`, and `SECURITY.md`.
+- `docs/TROUBLESHOOTING.md`, `docs/MIGRATION.md`, `docs/ARCHITECTURE.md`, and `docs/DEVELOPMENT.md`.
+
+### Changed
+
+- Uses proot-distro 5.x and installs `ubuntu:26.04` from Docker Hub.
+- Installs packages in one apt transaction instead of one package at a time.
+- No longer runs `apt upgrade` during a normal install. Updates are explicit.
+- Firefox uses the official Mozilla repository and the `MOZ_FAKE_NO_SANDBOX=1` and `MOZ_SHM_NO_SEALS=1` environment.
+- Chromium uses XtraDeb with the release codename detected at runtime.
+- VS Code and Sublime use `/etc/apt/keyrings` and `.sources` files.
+- The desktop profile sets `DISPLAY`, `PULSE_SERVER`, `NO_AT_BRIDGE`, and the Mozilla variables.
+- `xdg-open` inside Ubuntu delegates to `termux-open`.
+- Re-running `install.sh` on a finished install refreshes the CLI and exits instead of reinstalling.
+
+### Fixed
+
+- VNC is no longer hardcoded to display `:1` while the session uses another display.
+- PulseAudio modules load after the daemon starts, and `XDG_RUNTIME_DIR` is set before startup.
+- Firefox no longer relies on Chromium's `--no-sandbox` flag.
+- The installer no longer deletes the `hicolor` icon theme.
+- Desktop and MIME databases are refreshed after application installs.
+- `remove.sh` no longer leaves a PulseAudio module line behind.
+- `setup.sh` and `remove.sh` are compatibility wrappers around the new commands.
+- The global bwrap shim and the vendored proot-distro 3.5.0 script were removed.
+
+### Removed
+
+- `distro/gui.sh`, `distro/user.sh`, `distro/proot-distro.sh`, the old VNC scripts, and the old per-app installers.
+- `curl --insecure` and remote scripts piped into `sudo bash`.
 
 ## [2.1.0] - 2026-09-02
 
 ### Added
-- **Ubuntu 26.04 Support**: Updated base system installation to Ubuntu 26.04 LTS.
-- **Automated User Setup**: Automated `user.sh` execution directly within `setup.sh` upon initial install.
-- **Bubblewrap (bwrap) Sandbox Bypass**: Added PRoot sandbox bypass shims and `no-sandbox` wrappers for Chromium and Firefox.
-- **Debian Repository Fallback**: Integrated Debian archive keys and Debian Testing repository support for Chromium on Ubuntu 26.04+.
-- **Official Mozilla PPA Migration**: Migrated Firefox installation to the official Mozilla PPA repository (`ppa:mozillateam/ppa`) with package downgrade support.
-- **Modular Software Installers**: Split software installation into separate scripts (`chromium.sh`, `vscode.sh`, `sublime.sh`) with skip options.
-- **Idempotent System Configuration**: Added marker files (`.config-done`) to make font, theme, sound, and profile setup idempotent.
-- **Samsung Audio Support**: Added Samsung-specific PulseAudio bug fixes and sound routing configurations.
-- **Additional Utilities**: Added `tigervnc-tools` to default package installation list.
+
+- Ubuntu 26.04 support.
+- Automated `user.sh` execution in `setup.sh`.
+- Bubblewrap sandbox shims for PRoot.
+- Debian repository fallback for Chromium.
+- Mozilla PPA migration for Firefox.
+- Modular app installers.
+- Idempotent configuration markers.
+- Samsung audio fixes.
+- `tigervnc-tools`.
 
 ### Changed
-- **Non-Interactive APT Setup**: Exported `DEBIAN_FRONTEND=noninteractive` and non-interactive `tzdata` configuration to prevent interactive prompts during setup.
-- **Modern GPG Keyring**: Replaced deprecated `apt-key` usage with `gpg --dearmor` keyrings to avoid `dirmngr` errors in PRoot containers.
-- **Shell Script Refactoring**: Converted script outputs to heredocs, added explicit shebangs (`#!/usr/bin/env bash`), and used `exec` in wrapper scripts to prevent parent shell exit issues.
-- **XtraDeb Setup**: Updated XtraDeb repository setup script and enabled live log streaming during installation.
-- **Installer UI & Banners**: Updated welcome banner, installation progress logs, and final completion status messages.
+
+- Non-interactive APT setup.
+- GPG keyrings instead of `apt-key`.
+- Shell refactoring and heredocs.
+- XtraDeb setup updates.
+- New banner and progress messages.
 
 ### Fixed
-- **Chromium Sandbox & Launch**: Fixed Chromium execution failures by patching desktop files and injecting sandbox wrappers.
-- **`bwrap_fix()` Hang**: Resolved process hang when `bwrap_fix()` receives no trailing command arguments.
-- **Distro Setup Failure**: Fixed "Error Installing Distro" failure during initial environment provisioning.
-- **User & Sudo Persistence**: Fixed username auto-detection, sudo password override behavior, and software directory persistence.
-- **Script Error Cleanup**: Resolved syntax errors, unquoted variables, array closures, missing error handling, and logical operator spacing across all installer scripts (`user.sh`, `gui.sh`, `chromium.sh`, `vscode.sh`, `sublime.sh`, `vncstop`).
 
-### Thanks
-- Special thanks to [@Superchavo](https://github.com/Superchavo) for significant contributions, bug fixes, and repository maintenance patches!
+- Chromium sandbox and launch.
+- `bwrap_fix()` hang.
+- Distro setup failure.
+- User and sudo persistence.
+- Script syntax and quoting errors.
 
 ## [2.0.0] - 2023-01-20
 
 ### Added
-- Options to choose browser,IDE,media player (to reduce storage consumtion)
-- Optimized code
-- Better stability 
-- Breeze Hacked (cursor theme)
-- Kora Icon Theme 
-- Custom config (to customize the ui by default)
-- Some wallpaper
-- Nerd fonts
-- many more.
+
+- Browser, IDE, and media player choices.
+- Breeze cursor, Kora icons, custom config, wallpapers, and Nerd Fonts.
 
 ### Changed
-- The installer UI (little bit)
-- Default wallpaper
-- Default font
-- Default theme
+
+- Installer UI, wallpaper, font, and theme defaults.
 
 ### Fixed
-- Firefox  (added new installer)
-- Repository error 
-- many many more.
 
-<!-- END -->
+- Firefox installer, repository errors, and stability issues.

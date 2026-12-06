@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
+# CLI dispatch.
+
+main() {
+  local cmd=${1:-help}
+  [ $# -gt 0 ] && shift || true
+  case "$cmd" in
+    install)  exec bash "$MODDED_SRC/install.sh" "$@" ;;
+    start)    cmd_start "$@" ;;
+    stop)     cmd_stop "$@" ;;
+    restart)  cmd_stop "$@"; cmd_start "$@" ;;
+    status)   cmd_status "$@" ;;
+    shell)    cmd_shell "$@" ;;
+    doctor)   cmd_doctor "$@" ;;
+    update)   cmd_update "$@" ;;
+    backup)   cmd_backup "$@" ;;
+    restore)  cmd_restore "$@" ;;
+    reset)    cmd_reset "$@" ;;
+    remove)   cmd_remove "$@" ;;
+    gpu)      cmd_gpu "$@" ;;
+    apps)     cmd_apps "$@" ;;
+    themes)   cmd_themes "$@" ;;
+    logs)     cmd_logs "$@" ;;
+    version)  printf 'modded-ubuntu %s\n' "$MODDED_VERSION" ;;
+    help|-h|--help) usage ;;
+    *) err "Unknown command: $cmd"; usage >&2; exit 1 ;;
+  esac
+}
+
+usage() {
+  cat <<'EOF'
+modded-ubuntu 3.0.0
+
+Usage: modded <command> [options]
+
+  install     Install or resume the Ubuntu desktop
+  start       Start the display and desktop session
+  stop        Stop the desktop session
+  restart     Stop, then start
+  status      Show container, display, audio, and GPU state
+  shell       Open a shell in the Ubuntu container
+  doctor      Diagnose the phone and the container
+  update      Pull the latest scripts and re-apply them
+  backup      Archive the container
+  restore     Restore a container archive
+  reset       Reinstall the container from scratch
+  remove      Delete the container and installed files
+  gpu         Show or change GPU acceleration
+  apps        Install optional applications
+  themes      Install fonts, icons, wallpapers, and GTK themes
+  logs        Show the installer log
+  version     Print the version
+
+Run "modded install --help" for install options.
+EOF
+}
+
+cmd_start() {
+  config_load
+  require_container
+  start_desktop "$@"
+}
+
+cmd_stop() {
+  config_load
+  stop_desktop "$@"
+}
+
+cmd_status() {
+  config_load
+  status_desktop
+}
+
+cmd_shell() {
+  config_load
+  require_container
+  [ -n "$CFG_USER" ] || die "No user configured. Run: modded install"
+  exec proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-x11 --shared-tmp --redirect-ports -- "${SHELL:-/bin/bash}" -l
+}
+
+cmd_doctor() {
+  config_load
+  doctor_all "$@"
+}
+
+cmd_update() {
+  config_load
+  update_all "$@"
+}
+
+cmd_backup() {
+  config_load
+  backup_container "$@"
+}
+
+cmd_restore() {
+  config_load
+  local yes=0
+  [ "${1:-}" = "--yes" ] && { yes=1; shift; }
+  [ "$yes" = 1 ] && MODDED_YES=1
+  restore_container "$@"
+}
+
+cmd_reset() {
+  config_load
+  local yes=0
+  [ "${1:-}" = "--yes" ] && { yes=1; shift; }
+  [ "$yes" = 1 ] && MODDED_YES=1
+  reset_container "$@"
+}
+
+cmd_remove() {
+  config_load
+  local yes=0
+  [ "${1:-}" = "--yes" ] && { yes=1; shift; }
+  [ "$yes" = 1 ] && MODDED_YES=1
+  remove_all "$@"
+}
+
+cmd_gpu() {
+  config_load
+  gpu_command "$@"
+}
+
+cmd_apps() {
+  config_load
+  apps_command "$@"
+}
+
+cmd_themes() {
+  config_load
+  require_container
+  themes_command "$@"
+}
+
+cmd_logs() {
+  if [ -f "$MODDED_LOG" ]; then
+    tail -n "${1:-120}" "$MODDED_LOG"
+  else
+    warn "No installer log at $MODDED_LOG"
+  fi
+}

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+MODDED_SRC="$(CDPATH='' cd -- "$(dirname -- "$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")")" && pwd -P)"
+export MODDED_SRC
+
+# shellcheck source=lib/common.sh
+. "$MODDED_SRC/lib/common.sh"
+# shellcheck source=lib/args.sh
+. "$MODDED_SRC/lib/args.sh"
+# shellcheck source=lib/termux.sh
+. "$MODDED_SRC/lib/termux.sh"
+# shellcheck source=lib/container.sh
+. "$MODDED_SRC/lib/container.sh"
+# shellcheck source=lib/desktop.sh
+. "$MODDED_SRC/lib/desktop.sh"
+# shellcheck source=lib/commands.sh
+. "$MODDED_SRC/lib/commands.sh"
+
+main "$@"

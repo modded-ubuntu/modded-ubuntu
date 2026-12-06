@@ -1,0 +1,77 @@
+name: Bug report
+description: Report a reproducible problem with the installer or the desktop
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `modded doctor` and `modded logs` before filling this out. Remove passwords and personal paths.
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Samsung SM-A346E, Android 15
+    validations:
+      required: true
+  - type: input
+    id: termux
+    attributes:
+      label: Termux source and version
+      placeholder: F-Droid 0.118.3, or GitHub 0.118.3
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Install command
+      placeholder: bash install.sh --yes --user desk --minimal
+    validations:
+      required: true
+  - type: dropdown
+    id: display
+    attributes:
+      label: Display mode
+      options:
+        - Termux:X11
+        - VNC
+        - Both
+        - Not started
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: modded doctor output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From `modded logs`, `~/.local/state/modded-ubuntu/`, or `logcat`.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ...
+        2. Open ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true

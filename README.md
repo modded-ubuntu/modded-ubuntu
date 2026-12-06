@@ -1,185 +1,201 @@
 <div align="center">
 
-# 🐧 Modded Ubuntu for Termux
+# Modded Ubuntu for Termux
 
-### *Modern Ubuntu Desktop (XFCE4) environment for Android without root.*
+### Ubuntu 26.04 and XFCE4 on Android, without root
 
-<p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu 26.04 LTS" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/Platform-Termux%20%7C%20Android-17B877?style=for-the-badge&logo=android&logoColor=white" alt="Termux" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/Desktop-XFCE4-0099FF?style=for-the-badge&logo=xfce&logoColor=white" alt="XFCE4" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=for-the-badge" alt="License" /></a>
-</p>
+[Ubuntu 26.04 LTS](https://ubuntu.com) · [Termux](https://termux.dev) · [XFCE 4.20](https://xfce.org) · Apache-2.0
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/1.png" alt="Preview" aspect width="100%"/>
-</p>
-
-<p align="center">
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/stargazers"><img src="https://img.shields.io/github/stars/modded-ubuntu/modded-ubuntu?style=flat-square&logo=github&color=gold" alt="Stars" /></a>
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/network/members"><img src="https://img.shields.io/github/forks/modded-ubuntu/modded-ubuntu?style=flat-square&logo=github&color=teal" alt="Forks" /></a>
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/issues"><img src="https://img.shields.io/github/issues/modded-ubuntu/modded-ubuntu?style=flat-square&color=red" alt="Issues" /></a>
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/pulls"><img src="https://img.shields.io/github/issues-pr/modded-ubuntu/modded-ubuntu?style=flat-square&color=orange" alt="PRs" /></a>
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/commits/master"><img src="https://img.shields.io/github/last-commit/modded-ubuntu/modded-ubuntu?style=flat-square&logo=git&color=informational" alt="Last Commit" /></a>
-  <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/Version-2.1.0-blue?style=flat-square" alt="2.1.0" /></a>
-</p>
-
-<p align="center">
-  <a href="#-features">Features</a> •
-  <a href="#-system-requirements">Requirements</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-video-tutorial">Video Tutorial</a> •
-  <a href="#-contributors">Contributors</a> •
-  <a href="./CHANGELOG.md">Changelog</a>
-</p>
-
----
+![Version](https://img.shields.io/badge/version-3.0.0-blue)
 
 </div>
 
-## 🌟 Features
+Modded Ubuntu installs a complete Ubuntu desktop inside Termux with `proot-distro`. It uses Termux:X11 by default, keeps VNC as an optional remote mode, and includes scripts for audio, browsers, editors, backups, updates, and diagnostics.
 
-- 🔒 **No Root Required**
-- 🚀 **Latest Ubuntu 26.04**
-- ⚡ **Fully Automatic Setup**
-- 🌐 **Pre-patched Web Browsers**
-- 🔊 **Fixed Audio Output**
-- 🎨 **Beautiful Desktop Look**
-- 🖱️ **Lightweight & Modular**
+## What you get
 
+- One command install with non-interactive flags and resume support.
+- Ubuntu 26.04 LTS from a pinned OCI image.
+- XFCE 4.20 with Termux:X11 at native resolution.
+- Optional VNC mode for a laptop or tablet on the same network.
+- PulseAudio through AAudio, with a SLES fallback and a TCP bridge.
+- Optional virgl acceleration with `virgl_test_server_android`.
+- `modded doctor`, `update`, `backup`, `restore`, `reset`, `remove`, and `logs`.
+- Firefox and Chromium wrappers that work under PRoot.
+- Themed fonts, icons, wallpapers, and GTK themes, with checksums.
 
-  |Web Browsers|IDE|
-  |--|--|
-  |![firefox](https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/3.png)|![vscode](https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/5.png)|
-  |![chromium](https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/2.png)|![sublime](https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/4.png)|
+## Requirements
 
----
+| Requirement | Details |
+|---|---|
+| Android | 7.0 or newer |
+| Termux | 0.118 or newer, from F-Droid or GitHub |
+| Architecture | arm64 recommended; armhf and x86_64 are best effort |
+| Free space | 6 GB recommended, 3.5 GB for `--minimal` |
+| Display app | Termux:X11 nightly for the default mode |
+| VNC client | Optional, for `--display vnc` |
 
-## 📋 System Requirements
+### Install the Termux:X11 app
 
-| Requirement | Recommended Specification |
-|:---|:---|
-| **Operating System** | Android 7.0 (Nougat) or higher |
-| **Terminal App** | Termux *(v0.118+ from F-Droid or GitHub)* • [**F-Droid**](https://f-droid.org/en/packages/com.termux/) • [Github](https://github.com/termux/termux-app/releases/latest) |
-| **Available Storage** | At least **4 GB - 8 GB** free space |
-| **Architecture** | `aarch64` / `arm64` *(recommended)*, `armhf`, `x86_64` |
-| **VNC Client** | [**RealVNC Viewer**](https://play.google.com/store/apps/details?id=com.realvnc.viewer.android) or [AVNC](https://f-droid.org/packages/com.gaurav.avnc/) |
+Download the nightly APK from the [Termux:X11 releases](https://github.com/termux/termux-x11/releases/tag/nightly). Use the universal APK. If Termux came from GitHub, the `sharedUid` APK avoids CPU deprioritisation when X11 is fullscreen. The installer downloads the `.deb` from the same nightly tag, because a mismatched app and package can show only a cursor.
 
----
-
-## ⚡ Installation
-
-> [!IMPORTANT]
-> Always install **Termux** from [F-Droid](https://f-droid.org/en/packages/com.termux/) or [GitHub Releases](https://github.com/termux/termux-app/releases/latest).
-
-### Step 1: Clone & Run Installer
-
-Open Termux and execute the following commands:
+## Install
 
 ```bash
-yes | pkg up
-
-pkg install git wget -y
-
-# Clone repository
-git clone --depth=1 https://github.com/modded-ubuntu/modded-ubuntu.git
+pkg update
+pkg install git -y
+git clone https://github.com/modded-ubuntu/modded-ubuntu.git
 cd modded-ubuntu
-bash setup.sh
+bash install.sh
 ```
 
-> [!NOTE]
-> During setup, you will be prompted to enter a **username** for your Ubuntu environment *(must be lowercase, no spaces)*.
+The installer asks for an Ubuntu username and password. It then installs the container, XFCE, audio, and the Termux commands. The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
 
----
-
-### Step 2: Configure Desktop GUI
-
-After the base environment finishes installing, restart Termux and run:
+For a non-interactive install:
 
 ```bash
-ubuntu
-sudo bash gui.sh
+bash install.sh --yes --user yourname --password 'your password'
 ```
 
-> [!NOTE]
-> Follow the on-screen prompts to select your desired desktop components and **set your VNC password**.
-
----
-
-## 🖥️ How to Connect
-
-### 1. Start the VNC Server
-
-Inside Ubuntu start the VNC server:
+For a small install with no extra apps or themes:
 
 ```bash
-vncstart
+bash install.sh --yes --user yourname --password 'your password' --minimal
 ```
 
-To shut down the server:
+## Start the desktop
 
 ```bash
-vncstop
+modded start
 ```
 
-### 2. Connect via VNC Viewer
+With Termux:X11, the desktop opens in the X11 app at the phone's resolution. `modded start --display vnc` starts a VNC server on `localhost:5901` instead. For remote access, forward the port over ADB or pass `--lan` and use a VNC client.
 
-1. Tap the **`+`** (Add) button.
-2. Configure the connection:
-   - **Address**: `localhost:1`
-   - **Name**: `Modded Ubuntu` (or anything you prefer)
-3. Set **Picture Quality** to **High**.
-4. Tap **Connect**, enter the password and enjoy your Linux desktop!
-
----
-
-## 📹 Video Tutorial
-
-Need a step-by-step demonstration? Watch the video below:
-
-<div align="center">
-  <a href="https://modded-ubuntu.github.io/#tutorial" target="_blank" rel="noopener noreferrer">
-    <img src="https://raw.githubusercontent.com/modded-ubuntu/modded-ubuntu.github.io/refs/heads/master/img/7.png" alt="Tutorial" width="85%" />
-  </a>
-</div>
-
----
-
-## 👥 Contributors
-
-A huge shoutout to everyone who has contributed to improving this project!
-
-<div align="center">
-  <a href="https://github.com/modded-ubuntu/modded-ubuntu/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=modded-ubuntu/modded-ubuntu" alt="Contributors" style="border-radius: 8px;" />
-  </a>
-</div>
-
-
-## 📄 Credits
-
-```
-This project utilizes the official Ubuntu rootfs distribution powered by Termux PRoot-Distro
-
-All credit for base container distribution goes to the PRoot-Distro maintainers.
-
-Termux Proot Distro - https://github.com/termux/proot-distro
+```bash
+modded stop
+modded status
 ```
 
-### See the full [Changelog](./CHANGELOG.md) for version release notes.
+## Commands
 
----
+| Command | Purpose |
+|---|---|
+| `modded install` | Install or resume the Ubuntu desktop |
+| `modded start` | Start X11 and the XFCE session |
+| `modded start --display vnc` | Start VNC instead |
+| `modded stop` | Stop the desktop session |
+| `modded status` | Show container, display, audio, GPU, and disk state |
+| `modded shell` | Open a shell in Ubuntu |
+| `modded doctor` | Check the phone and the container |
+| `modded update` | Pull the latest scripts and re-apply them |
+| `modded backup [file]` | Archive the container |
+| `modded restore FILE` | Restore a container archive |
+| `modded reset` | Reinstall the container from scratch |
+| `modded remove` | Delete the container and the Termux commands |
+| `modded apps install LIST` | Install `firefox`, `chromium`, `vscode`, `sublime`, `vlc`, or `mpv` |
+| `modded themes` | Install fonts, icons, wallpapers, and GTK themes |
+| `modded gpu on` | Enable virgl and restart the desktop |
+| `modded logs` | Show the installer log |
 
-## Star History
+Run `modded install --help` for every install flag.
 
-<a href="https://www.star-history.com/?repos=modded-ubuntu%2Fmodded-ubuntu&type=date&legend=top-left">
- <picture>
-   <source srcset="https://api.star-history.com/chart?repos=modded-ubuntu/modded-ubuntu&type=date&theme=dark&legend=top-left" />
-   <source srcset="https://api.star-history.com/chart?repos=modded-ubuntu/modded-ubuntu&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=modded-ubuntu/modded-ubuntu&type=date&legend=top-left" />
- </picture>
-</a>
+## Audio
 
-<div align="center">
-  <h4>⭐ If you find this project helpful, please consider giving it a star! ⭐</h4>
-</div>
+The installer starts PulseAudio in Termux, loads an AAudio sink, and exposes it to Ubuntu on `127.0.0.1:4713`. Inside the desktop, `PULSE_SERVER` is already set.
+
+If audio stops after an Android update, run:
+
+```bash
+modded stop
+modded start
+```
+
+Then check:
+
+```bash
+modded shell
+pactl info
+```
+
+## GPU
+
+GPU acceleration is off by default because it is device dependent. On Adreno devices, try:
+
+```bash
+pkg install virglrenderer-android
+modded gpu on
+modded restart
+```
+
+Verify inside Ubuntu:
+
+```bash
+modded shell
+glxinfo -B
+```
+
+The renderer should contain `virgl`. If the desktop becomes unstable, run `modded gpu off` and restart.
+
+## Android settings
+
+Long-running PRoot sessions can be killed by Android's phantom process killer. On Android 12 and newer, enable Developer options, then turn on **Disable child process restrictions**. If you have ADB:
+
+```bash
+adb shell settings put global settings_enable_monitor_phantom_procs false
+```
+
+Also exempt Termux and Termux:X11 from battery optimisation, and keep Termux's wake lock active while the desktop runs. `modded start` takes a wake lock automatically.
+
+## Update, backup, and remove
+
+```bash
+modded update
+modded backup ~/ubuntu-backup.tar.xz
+modded restore ~/ubuntu-backup.tar.xz
+modded remove
+```
+
+`modded backup` uses `proot-distro backup`. Keep backups outside the container. `modded remove --purge` also deletes the saved config and logs.
+
+## Upgrading from 2.x
+
+Version 3 uses a new container layout and a new CLI. Back up anything important inside the old container, then:
+
+```bash
+cd modded-ubuntu
+git pull
+bash install.sh --yes --user yourname
+```
+
+See [docs/MIGRATION.md](docs/MIGRATION.md) for details.
+
+## Troubleshooting
+
+Start with:
+
+```bash
+modded doctor
+modded logs
+```
+
+Common fixes are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Development
+
+The installer is Bash. Unit tests use plain shell so they run on Termux and in CI.
+
+```bash
+bash tests/syntax.sh
+bash tests/run.sh
+shellcheck -x install.sh modded lib/*.sh scripts/*.sh
+```
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the ADB and SSH test workflow.
+
+## Credits
+
+The Ubuntu rootfs comes from [proot-distro](https://github.com/termux/proot-distro). The display server is [Termux:X11](https://github.com/termux/termux-x11). Themes and wallpapers are built from the project's own asset release.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
