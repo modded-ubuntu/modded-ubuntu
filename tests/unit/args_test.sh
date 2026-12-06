@@ -50,6 +50,13 @@ else
 fi
 assert_eq "$OPT_APPS" 'vlc,mpv' 'accepts space-separated apps'
 
+if parse_install_args --gpu on --yes; then
+  ok 'parses --gpu on'
+else
+  not_ok 'parses --gpu on'
+fi
+assert_eq "$OPT_GPU" 'virgl' 'maps --gpu on to virgl'
+
 if parse_install_args --mode base --yes; then
   ok 'parses --mode base'
 else

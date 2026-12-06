@@ -54,20 +54,20 @@ have() { command -v "$1" >/dev/null 2>&1; }
 step() { printf '\n%s==>%s %s\n' "$B" "$N" "$*"; }
 
 x11_app_installed() {
-  if { pm list packages 2>/dev/null; cmd package list packages 2>/dev/null; } |
-    tr -d '\r' | grep -qx 'package:com.termux.x11'; then
+  local out
+  out="$({ pm list packages 2>/dev/null; cmd package list packages 2>/dev/null; } | tr -d '\r' | grep -x 'package:com.termux.x11' || true)"
+  if [ -n "$out" ]; then
     return 0
   fi
-  if pm path com.termux.x11 >/dev/null 2>&1; then
-    return 0
-  fi
-  if cmd package path com.termux.x11 >/dev/null 2>&1; then
-    return 0
-  fi
-  if dumpsys package com.termux.x11 2>/dev/null | grep -q 'versionName='; then
-    return 0
-  fi
-  return 1
+  out="$(pm path com.termux.x11 2>/dev/null || true)"
+  case "$out" in
+    *package:*) return 0 ;;
+  esac
+  out="$(cmd package path com.termux.x11 2>/dev/null || true)"
+  case "$out" in
+    *package:*) return 0 ;;
+  esac
+  dumpsys package com.termux.x11 2>/dev/null | grep -q 'versionName='
 }
 
 
@@ -141,7 +141,7 @@ validate_display() {
 }
 
 validate_gpu() {
-  case "$1" in off|auto|virgl) return 0 ;; *) return 1 ;; esac
+  case "$1" in off|auto|virgl|on) return 0 ;; *) return 1 ;; esac
 }
 
 validate_desktop() {

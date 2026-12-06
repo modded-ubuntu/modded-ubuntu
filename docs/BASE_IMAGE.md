@@ -34,19 +34,19 @@ docker buildx build \
 
 ## Pin the digest
 
-After the first successful publish, replace the tag in `config/base-image` with the digest:
+The base image is published and pinned in `config/base-image`:
+
+```
+ghcr.io/modded-ubuntu/base:26.04-xfce@sha256:d48ea9e781f5ca847017520d508493f6b72a81477ad45ebff16ceef198716a05
+```
+
+To refresh the pin after a rebuild:
 
 ```bash
 docker buildx imagetools inspect ghcr.io/modded-ubuntu/base:26.04-xfce
 ```
 
-Copy the manifest digest and write:
-
-```
-ghcr.io/modded-ubuntu/base:26.04-xfce@sha256:...
-```
-
-This makes installs reproducible and protects users from a moving tag.
+Copy the manifest digest and replace the reference in `config/base-image`. This makes installs reproducible and protects users from a moving tag.
 
 ## Test the base
 
@@ -60,7 +60,7 @@ mu doctor
 mu start
 ```
 
-`--mode base` uses `config/base-image`, or `--base-image REF` if you pass one. If the image does not exist yet, the install fails at the pull step. Use `--mode source` until the image is published.
+`--mode base` uses `config/base-image`, or `--base-image REF` if you pass one. The image is public. If the pull fails, check that the GHCR package is still public.
 
 ## Source mode
 

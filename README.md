@@ -82,7 +82,7 @@ bash install.sh --mode base --yes --user yourname --password 'your password'
 bash install.sh --mode source --yes --user yourname --password 'your password'
 ```
 
-`source` is the default until the arm64 base image is published. Once it is published and pinned in `config/base-image`, `base` can become the default.
+`source` is the default for this release. The arm64 base is published and pinned by digest in `config/base-image`; pass `--mode base` to use it.
 
 For a non-interactive install:
 

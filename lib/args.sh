@@ -28,7 +28,7 @@ Advanced
   --desktop DE         xfce (the supported desktop)
   --display MODE       x11, vnc, or both (default: x11)
   --vnc-geometry WxH   VNC screen size (default: 1440x720)
-  --gpu MODE           off, auto, or virgl (default: off)
+  --gpu MODE           off, auto, virgl, or on (default: off)
   --debug              Verbose output
 
 With --yes, pass --password too unless the container already has the user.
@@ -90,7 +90,8 @@ parse_install_args() {
   esac
   validate_desktop "$OPT_DESKTOP" || { err "--desktop must be xfce"; return 1; }
   validate_display "$OPT_DISPLAY" || { err "--display must be x11, vnc, or both"; return 1; }
-  validate_gpu "$OPT_GPU" || { err "--gpu must be off, auto, or virgl"; return 1; }
+  validate_gpu "$OPT_GPU" || { err "--gpu must be off, auto, virgl, or on"; return 1; }
+  if [ "$OPT_GPU" = on ]; then OPT_GPU=virgl; fi
   [[ "$OPT_VNC_GEOMETRY" =~ ^[0-9]+x[0-9]+$ ]] || { err "--vnc-geometry must look like 1440x720"; return 1; }
   [ -n "$OPT_CONTAINER" ] || { err "--container cannot be empty"; return 1; }
   [ -n "$OPT_DISTRO" ] || { err "--distro cannot be empty"; return 1; }

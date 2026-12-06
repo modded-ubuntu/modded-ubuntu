@@ -7,6 +7,7 @@
 - `--mode source|base` for installs. `source` uses official Ubuntu and the full bootstrap; `base` pulls a minimal prebuilt Ubuntu + XFCE image.
 - `--base-image REF` to override the image in `config/base-image`.
 - `docker/base.Dockerfile` and `.github/workflows/base-image.yml` to build and publish the arm64 base to GHCR with provenance and an SBOM.
+- The arm64 base image is published at `ghcr.io/modded-ubuntu/base:26.04-xfce` and pinned by digest.
 - `docs/BASE_IMAGE.md` with build, publish, digest pinning, and test steps.
 - `modded status` now shows the install mode.
 - `modded themes` installs the optional font, icon, wallpaper, and GTK theme pack.
@@ -33,7 +34,7 @@
 - `bash install.sh --yes` now defaults to the valid `ubuntu` user.
 - The installer is guided: a short welcome, username and password with confirmation, then the app, display, GPU, and theme choices. Invalid menu input is re-asked, and `q` cancels without changing anything.
 - The installer checks for the Termux:X11 app before the long download and offers the download page instead of failing later at `mu start`.
-- A failed install prints the log path and the exact `--resume` command, including when it stops on a validation error.
+- A failed install prints the log path and the exact `--resume` command, including preflight and password errors.
 - `mu doctor` ends with a "What to do" list and separates failures from notes.
 - `mu status` is a readable summary that ends with the next command.
 - `mu apps` lists the available apps. `mu apps install` accepts spaces and rejects unknown names.
@@ -50,7 +51,7 @@
 ### Notes
 
 - The base image is a platform layer, not a finished distro. It keeps the browser, IDE, media player, desktop, display, and theme choices with the user.
-- `source` remains the default until the first arm64 base image is published and pinned by digest.
+- `source` remains the default for this release. The arm64 base image is published and pinned by digest in `config/base-image`.
 
 ## [3.0.0] - 2026-12-06
 

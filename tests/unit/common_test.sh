@@ -34,6 +34,7 @@ assert_false validate_username 'a b'
 assert_true validate_display x11
 assert_false validate_display wayland
 assert_true validate_gpu virgl
+assert_true validate_gpu on
 assert_false validate_gpu nvidia
 assert_eq "$(normalize_list 'firefox, chromium,,vlc')" 'firefox,chromium,vlc' 'normalize_list trims empties'
 

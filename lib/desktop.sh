@@ -31,6 +31,7 @@ start_desktop() {
   done
   validate_display "$display" || die "Invalid display mode: $display"
   validate_gpu "$gpu" || die "Invalid GPU mode: $gpu"
+  if [ "$gpu" = on ]; then gpu=virgl; fi
   if [ "$gpu" = auto ]; then
     if have virgl_test_server_android; then gpu=virgl; else gpu=off; fi
   fi
