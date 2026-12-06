@@ -127,6 +127,9 @@ install_cli() {
     cp -R "$src/lib" "$src/scripts" "$src/config" "$dest/"
     cp "$src/modded" "$src/install.sh" "$src/VERSION" "$dest/"
   fi
+  if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
+    sed -i "1s|^#!.*|#!$PREFIX/bin/bash|" "$dest/modded"
+  fi
   chmod +x "$dest/modded"
   ln -sfn "$dest/modded" "$PREFIX/bin/modded"
   ln -sfn "$dest/modded" "$PREFIX/bin/mu"

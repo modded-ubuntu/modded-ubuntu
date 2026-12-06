@@ -23,7 +23,7 @@ main() {
     mic)      cmd_mic "$@" ;;
     x11-apk)  cmd_x11_apk "$@" ;;
     logs)     cmd_logs "$@" ;;
-    version)  printf 'modded-ubuntu %s\n' "$MODDED_VERSION" ;;
+    version|--version|-v) printf 'modded-ubuntu %s\n' "$MODDED_VERSION" ;;
     help|-h|--help) usage ;;
     *) err "Unknown command: $cmd"; printf '\n' >&2; usage >&2; exit 1 ;;
   esac

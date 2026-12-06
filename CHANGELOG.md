@@ -42,6 +42,8 @@
 - The non-interactive default is Firefox only, not Firefox and Chromium.
 - The Termux:X11 `.deb` download picks the device architecture.
 - The installer and commands work in a Termux shell that does not set `TMPDIR`, such as an ADB session.
+- The installed `mu` command runs directly on Termux. The installed copy uses Termux's bash path instead of `/usr/bin/env`, which Termux does not have.
+- `mu --version` works as well as `mu version`.
 
 ### Notes
 
