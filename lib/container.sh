@@ -6,6 +6,10 @@ container_exists() {
   proot-distro list -q 2>/dev/null | grep -qx "$name"
 }
 
+require_container() {
+  container_exists "$CFG_CONTAINER" || die "Container '$CFG_CONTAINER' is not installed. Run: modded install"
+}
+
 container_configured() {
   local name=$1
   proot-distro login "$name" -- test -f /var/lib/modded-ubuntu/installed-at >/dev/null 2>&1
@@ -36,6 +40,7 @@ write_bootstrap_env() {
     printf 'MODDED_UPGRADE=%q\n' "$upgrade"
     printf 'MODDED_APT_MIRROR=%q\n' "$mirror"
     printf 'MODDED_MODE=%q\n' "$mode"
+    printf 'MODDED_TERMUX_OPEN=%q\n' "${PREFIX:-/data/data/com.termux/files/usr}/bin/termux-open"
   } >"$MODDED_RUN_DIR/bootstrap.env"
   chmod 600 "$MODDED_RUN_DIR/bootstrap.env"
 }
@@ -109,6 +114,8 @@ remove_all() {
   [ "${1:-}" = "--purge" ] && purge=1
   confirm "Delete '$CFG_CONTAINER'? All files inside Ubuntu will be lost." no ||
     die "Cancelled."
+  stop_desktop --all >/dev/null 2>&1 || true
+  rm -f "$HOME/.sound"
   if container_exists "$CFG_CONTAINER"; then
     proot-distro remove "$CFG_CONTAINER"
   fi
@@ -154,8 +161,9 @@ themes_command() {
 gpu_command() {
   case "${1:-status}" in
     on|virgl) CFG_GPU=virgl; config_save; log "GPU set to virgl. Restart the desktop." ;;
+    auto)     CFG_GPU=auto; config_save; log "GPU set to auto. Restart the desktop." ;;
     off)      CFG_GPU=off; config_save; log "GPU disabled. Restart the desktop." ;;
     status)   printf 'GPU: %s\n' "$CFG_GPU" ;;
-    *) die "Usage: modded gpu [on|off|status]" ;;
+    *) die "Usage: modded gpu [on|auto|off|status]" ;;
   esac
 }

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# CLI dispatch.
 
 main() {
   local cmd=${1:-help}
@@ -21,6 +20,8 @@ main() {
     gpu)      cmd_gpu "$@" ;;
     apps)     cmd_apps "$@" ;;
     themes)   cmd_themes "$@" ;;
+    mic)      cmd_mic "$@" ;;
+    x11-apk)  cmd_x11_apk "$@" ;;
     logs)     cmd_logs "$@" ;;
     version)  printf 'modded-ubuntu %s\n' "$MODDED_VERSION" ;;
     help|-h|--help) usage ;;
@@ -48,7 +49,9 @@ Usage: modded <command> [options]
   gpu         Show or change GPU acceleration
   apps        Install optional applications
   themes      Install fonts, icons, wallpapers, and GTK themes
-  logs        Show the installer log
+  mic         Turn the microphone source on or off
+  x11-apk     Open the Termux:X11 nightly download page
+  logs        Show the installer log (--copy to copy it)
   version     Print the version
 
 Run "modded install --help" for install options.
@@ -133,7 +136,27 @@ cmd_themes() {
   themes_command "$@"
 }
 
+cmd_mic() {
+  mic_command "$@"
+}
+
+cmd_x11_apk() {
+  local url="https://github.com/termux/termux-x11/releases/tag/nightly"
+  if have termux-open-url; then
+    termux-open-url "$url"
+  else
+    printf '%s\n' "$url"
+  fi
+}
+
 cmd_logs() {
+  if [ "${1:-}" = "--copy" ]; then
+    [ -f "$MODDED_LOG" ] || die "No installer log at $MODDED_LOG"
+    have termux-clipboard-set || die "termux-clipboard-set is not available"
+    tail -n 200 "$MODDED_LOG" | termux-clipboard-set
+    log "Copied the last 200 log lines to the clipboard."
+    return
+  fi
   if [ -f "$MODDED_LOG" ]; then
     tail -n "${1:-120}" "$MODDED_LOG"
   else

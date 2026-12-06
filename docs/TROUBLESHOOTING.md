@@ -105,7 +105,13 @@ It should be `tcp:127.0.0.1:4713`.
 
 ## Audio works, but the microphone does not
 
-The default setup has no microphone source. Android also needs the `RECORD_AUDIO` permission. Add a source in Termux with `module-sles-source` and restart PulseAudio, or use a headset.
+The default setup has no microphone source. Android also needs the `RECORD_AUDIO` permission. Load one with:
+
+```bash
+modded mic on
+```
+
+If that fails, grant the microphone permission to Termux:API and try again.
 
 ## Firefox tabs crash
 

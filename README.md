@@ -113,7 +113,11 @@ modded status
 | `modded apps install LIST` | Install `firefox`, `chromium`, `vscode`, `sublime`, `vlc`, or `mpv` |
 | `modded themes` | Install fonts, icons, wallpapers, and GTK themes |
 | `modded gpu on` | Enable virgl and restart the desktop |
+| `modded gpu auto` | Enable virgl when `virgl_test_server_android` is available |
+| `modded mic on` | Load the microphone source |
+| `modded x11-apk` | Open the Termux:X11 nightly download page |
 | `modded logs` | Show the installer log |
+| `modded logs --copy` | Copy the last 200 log lines to the clipboard |
 
 Run `modded install --help` for every install flag.
 

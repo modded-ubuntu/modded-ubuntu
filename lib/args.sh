@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# Install argument parsing. Pure functions so they can be unit tested.
+# Pure functions so they can be unit tested.
 
 install_usage() {
   cat <<'EOF'
@@ -13,8 +13,9 @@ Usage: install.sh [options]
   --distro IMAGE       OCI image for --mode source (default: ubuntu:26.04)
   --container NAME     proot-distro container name (default: ubuntu)
   --mirror URL         Ubuntu archive mirror (default: azure.archive.ubuntu.com)
-  --desktop DE         xfce or lxqt (default: xfce)
+  --desktop DE         xfce (default, the supported desktop)
   --display MODE       x11, vnc, or both (default: x11)
+  --vnc-geometry WxH   VNC screen size (default: 1440x720)
   --gpu MODE           off, auto, or virgl (default: off)
   --apps LIST          Comma-separated apps: firefox,chromium,vscode,sublime,vlc,mpv
   --no-themes          Skip fonts, icons, wallpapers, and GTK themes
@@ -37,6 +38,7 @@ parse_install_args() {
   OPT_MIRROR="http://azure.archive.ubuntu.com/ubuntu/"
   OPT_DESKTOP="xfce"
   OPT_DISPLAY="x11"
+  OPT_VNC_GEOMETRY="1440x720"
   OPT_GPU="off"
   OPT_APPS="firefox,chromium"
   OPT_THEMES=1
@@ -56,6 +58,7 @@ parse_install_args() {
       --mirror)   [ $# -ge 2 ] || { err "--mirror needs a value"; return 1; }; OPT_MIRROR=$2; shift 2 ;;
       --desktop)  [ $# -ge 2 ] || { err "--desktop needs a value"; return 1; }; OPT_DESKTOP=$2; shift 2 ;;
       --display)  [ $# -ge 2 ] || { err "--display needs a value"; return 1; }; OPT_DISPLAY=$2; shift 2 ;;
+      --vnc-geometry) [ $# -ge 2 ] || { err "--vnc-geometry needs a value"; return 1; }; OPT_VNC_GEOMETRY=$2; shift 2 ;;
       --gpu)      [ $# -ge 2 ] || { err "--gpu needs a value"; return 1; }; OPT_GPU=$2; shift 2 ;;
       --apps)     [ $# -ge 2 ] || { err "--apps needs a value"; return 1; }; OPT_APPS=$2; shift 2 ;;
       --no-themes) OPT_THEMES=0; shift ;;
@@ -72,9 +75,10 @@ parse_install_args() {
     source|base) ;;
     *) err "--mode must be source or base"; return 1 ;;
   esac
-  validate_desktop "$OPT_DESKTOP" || { err "--desktop must be xfce or lxqt"; return 1; }
+  validate_desktop "$OPT_DESKTOP" || { err "--desktop must be xfce"; return 1; }
   validate_display "$OPT_DISPLAY" || { err "--display must be x11, vnc, or both"; return 1; }
   validate_gpu "$OPT_GPU" || { err "--gpu must be off, auto, or virgl"; return 1; }
+  [[ "$OPT_VNC_GEOMETRY" =~ ^[0-9]+x[0-9]+$ ]] || { err "--vnc-geometry must look like 1440x720"; return 1; }
   [ -n "$OPT_CONTAINER" ] || { err "--container cannot be empty"; return 1; }
   [ -n "$OPT_DISTRO" ] || { err "--distro cannot be empty"; return 1; }
   [ -n "$OPT_MIRROR" ] || { err "--mirror cannot be empty"; return 1; }

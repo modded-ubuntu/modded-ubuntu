@@ -10,6 +10,11 @@
 - `docs/BASE_IMAGE.md` with build, publish, digest pinning, and test steps.
 - `modded status` now shows the install mode.
 - `modded themes` installs the optional font, icon, wallpaper, and GTK theme pack.
+- `modded mic on|off|status` loads or unloads the microphone source.
+- `modded x11-apk` opens the Termux:X11 nightly download page.
+- `modded logs --copy` copies the installer log with `termux-clipboard-set`.
+- `--vnc-geometry WxH` sets the VNC screen size.
+- `modded gpu auto` enables virgl when `virgl_test_server_android` is installed.
 
 ### Changed
 
@@ -17,6 +22,11 @@
 - The bootstrap skips OS package installation when the base image marker is present, and only refreshes apt when extra apps are requested.
 - `modded` reads its version from `VERSION`.
 - `config/base-image` holds the default base reference.
+- XFCE is the supported desktop for this release. LXQt support is deferred until it is tested.
+- `install.sh` now writes the installer log, so `modded logs` has content.
+- `remove` stops the desktop and removes the old `~/.sound` file.
+- A resumed install that has to create the user now requires `--password` instead of leaving the account passwordless.
+- `bash install.sh --yes` now defaults to the valid `ubuntu` user.
 
 ### Notes
 

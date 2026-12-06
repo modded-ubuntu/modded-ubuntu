@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Display, audio, GPU, session, and diagnostic commands.
 
 DPI_DEFAULT=160
 PULSE_PORT=4713
@@ -32,6 +31,9 @@ start_desktop() {
   done
   validate_display "$display" || die "Invalid display mode: $display"
   validate_gpu "$gpu" || die "Invalid GPU mode: $gpu"
+  if [ "$gpu" = auto ]; then
+    if have virgl_test_server_android; then gpu=virgl; else gpu=off; fi
+  fi
   [ -n "${CFG_USER:-}" ] || die "No user configured. Run: modded install"
 
   [ "$no_audio" = 1 ] || pulse_start
@@ -39,34 +41,18 @@ start_desktop() {
     gpu_start || warn "GPU acceleration failed to start; continuing with software rendering."
   fi
 
-  case "$display" in
-    x11)
-      x11_start "$dpi" "$legacy" "$bgra"
-      session_start "$gpu"
-      ;;
-    vnc)
-      vnc_start "$lan"
-      ;;
-    both)
-      x11_start "$dpi" "$legacy" "$bgra"
-      session_start "$gpu"
-      vnc_start "$lan"
-      ;;
-  esac
+  if [ "$display" != vnc ]; then
+    x11_start "$dpi" "$legacy" "$bgra"
+    session_start "$gpu"
+  fi
+  if [ "$display" != x11 ]; then
+    vnc_start "$lan"
+  fi
 
   notify "modded-ubuntu" "Desktop started ($display)."
   log "Desktop started. Use 'modded status' to inspect it."
 }
 
-start_desktop_wait() {
-  start_desktop "$@"
-  sleep 2
-  if ! process_running xfce4-session && [ "$CFG_DISPLAY" != vnc ]; then
-    warn "XFCE did not stay running. See $MODDED_STATE_DIR/session.log"
-    tail -n 20 "$MODDED_STATE_DIR/session.log" 2>/dev/null || true
-    return 1
-  fi
-}
 
 stop_desktop() {
   local all=0
@@ -264,7 +250,7 @@ vnc_start() {
   log "Starting VNC on display :1 (localhost=$localhost)."
   setsid proot-distro login "$CFG_CONTAINER" \
     --user "$CFG_USER" --shared-tmp --redirect-ports --no-kill-on-exit \
-    -- bash -lc "vncserver :1 -geometry 1440x720 -depth 24 -localhost $localhost" \
+    -- bash -lc "vncserver :1 -geometry ${CFG_VNC_GEOMETRY:-1440x720} -depth 24 -localhost $localhost" \
     >"$MODDED_STATE_DIR/vnc.log" 2>&1 < /dev/null &
   echo $! >"$MODDED_RUN_DIR/vnc.pid"
   sleep 2
@@ -273,6 +259,28 @@ vnc_start() {
     tail -n 20 "$MODDED_STATE_DIR/vnc.log" 2>/dev/null || true
     return 1
   fi
+}
+
+mic_command() {
+  pulse_env
+  case "${1:-status}" in
+    on)
+      if pactl load-module module-sles-source >/dev/null 2>&1; then
+        log "Microphone source loaded. Grant RECORD_AUDIO to Termux:API."
+      else
+        warn "Could not load module-sles-source. Check the Termux:API microphone permission."
+      fi
+      ;;
+    off)
+      pactl unload-module module-sles-source >/dev/null 2>&1 || true
+      ;;
+    status)
+      pactl list short sources 2>/dev/null || true
+      ;;
+    *)
+      die "Usage: modded mic [on|off|status]"
+      ;;
+  esac
 }
 
 status_desktop() {

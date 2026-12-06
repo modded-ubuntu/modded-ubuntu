@@ -60,9 +60,7 @@ else
   VNC_PACKAGES=(tigervnc-standalone-server tigervnc-common tigervnc-tools)
 
   apt-get install -y --no-install-recommends "${BASE_PACKAGES[@]}" "${DESKTOP_PACKAGES[@]}" "${VNC_PACKAGES[@]}"
-  if [ "$MODDED_DESKTOP" = lxqt ]; then
-    apt-get install -y --no-install-recommends lxqt-core lxqt-session qterminal
-  fi
+
 fi
 
 sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || true
@@ -77,6 +75,10 @@ if ! id "$MODDED_USER" >/dev/null 2>&1; then
 fi
 usermod -aG sudo "$MODDED_USER"
 
+if [ "$USER_CREATED" = 1 ] && [ -z "${MODDED_PASSWORD:-}" ]; then
+  echo "User $MODDED_USER was created without a password. Re-run with --password." >&2
+  exit 1
+fi
 if [ -n "${MODDED_PASSWORD:-}" ] && { [ "$USER_CREATED" = 1 ] || [ "$MODDED_RESUME" != 1 ]; }; then
   printf '%s:%s\n' "$MODDED_USER" "$MODDED_PASSWORD" | chpasswd
 fi
@@ -99,10 +101,11 @@ export XDG_RUNTIME_DIR=/tmp/runtime-$MODDED_USER
 EOF
 chmod 0644 /etc/profile.d/90-modded-ubuntu.sh
 
-if [ -x /data/data/com.termux/files/usr/bin/termux-open ]; then
-  cat >/usr/local/bin/xdg-open <<'EOF'
+TERMUX_OPEN=${MODDED_TERMUX_OPEN:-/data/data/com.termux/files/usr/bin/termux-open}
+if [ -x "$TERMUX_OPEN" ]; then
+  cat >/usr/local/bin/xdg-open <<EOF
 #!/bin/sh
-exec /data/data/com.termux/files/usr/bin/termux-open "$@"
+exec "$TERMUX_OPEN" "\$@"
 EOF
   chmod 0755 /usr/local/bin/xdg-open
 fi

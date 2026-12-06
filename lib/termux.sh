@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# Termux-side checks and package setup.
 
 MIN_FREE_MB=6000
 MIN_FREE_MB_MINIMAL=3500
@@ -67,6 +66,14 @@ freezer_advice() {
   fi
 }
 
+termux_pkg_install() {
+  local missing=() p
+  for p in "$@"; do have "$p" || missing+=("$p"); done
+  [ "${#missing[@]}" -eq 0 ] && return 0
+  log "Installing Termux packages: ${missing[*]}"
+  pkg install -y "${missing[@]}"
+}
+
 ensure_termux_packages() {
   termux_pkg_install proot-distro pulseaudio curl
   if [ "${OPT_DISPLAY:-x11}" != "vnc" ]; then
@@ -124,6 +131,7 @@ write_config() {
   CFG_USER="$OPT_USER"
   CFG_DESKTOP="$OPT_DESKTOP"
   CFG_DISPLAY="$OPT_DISPLAY"
+  CFG_VNC_GEOMETRY="$OPT_VNC_GEOMETRY"
   CFG_GPU="$OPT_GPU"
   CFG_THEMES="$OPT_THEMES"
   CFG_APPS="$OPT_APPS"

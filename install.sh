@@ -31,8 +31,10 @@ install_main() {
     OPT_DISTRO="$OPT_BASE_IMAGE"
   fi
 
-  preflight
   ensure_dirs
+  touch "$MODDED_LOG"
+  exec > >(tee -a "$MODDED_LOG") 2>&1
+  preflight
 
   if container_exists "$OPT_CONTAINER" &&
     container_configured "$OPT_CONTAINER" &&
