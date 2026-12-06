@@ -43,6 +43,7 @@
 - The Termux:X11 `.deb` download picks the device architecture.
 - The installer and commands work in a Termux shell that does not set `TMPDIR`, such as an ADB session.
 - `mu start` exports the Termux temp dir and creates the X11 socket directory, so the display also starts from an ADB or `run-as` session.
+- VNC starts XFCE with D-Bus through an explicit `~/.vnc/xstartup`, instead of exiting through TigerVNC's default session script.
 - The installed `mu` command runs directly on Termux. The installed copy uses Termux's bash path instead of `/usr/bin/env`, which Termux does not have.
 - `mu --version` works as well as `mu version`.
 

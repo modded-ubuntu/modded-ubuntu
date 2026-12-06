@@ -256,23 +256,32 @@ EOF
   log "XFCE session started."
 }
 
+vnc_write_xstartup() {
+  local home="/home/$CFG_USER"
+  proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" -- sh -c "
+    mkdir -p '$home/.vnc'
+    printf '%s\n' '#!/bin/sh' 'export XDG_RUNTIME_DIR=/tmp/runtime-$CFG_USER' 'mkdir -p \"\$XDG_RUNTIME_DIR\"' 'chmod 700 \"\$XDG_RUNTIME_DIR\"' 'exec dbus-run-session -- xfce4-session' > '$home/.vnc/xstartup'
+    chmod 700 '$home/.vnc/xstartup'
+  " >/dev/null 2>&1 || warn "Could not write the VNC startup script."
+}
+
 vnc_start() {
   local lan=${1:-0} localhost=yes
   [ "$lan" = 1 ] && localhost=no
+  vnc_write_xstartup
   log "Starting VNC on display :1 (localhost=$localhost)."
   setsid proot-distro login "$CFG_CONTAINER" \
     --user "$CFG_USER" --shared-tmp --redirect-ports --no-kill-on-exit \
-    -- bash -lc "vncserver :1 -geometry ${CFG_VNC_GEOMETRY:-1440x720} -depth 24 -localhost $localhost" \
+    -- bash -lc "vncserver :1 -geometry ${CFG_VNC_GEOMETRY:-1440x720} -depth 24 -localhost $localhost -xstartup /home/$CFG_USER/.vnc/xstartup" \
     >"$MODDED_STATE_DIR/vnc.log" 2>&1 < /dev/null &
   echo $! >"$MODDED_RUN_DIR/vnc.pid"
-  sleep 2
+  sleep 4
   if ! pgrep -f 'Xtigervnc' >/dev/null 2>&1; then
     warn "VNC did not start; see $MODDED_STATE_DIR/vnc.log"
     tail -n 20 "$MODDED_STATE_DIR/vnc.log" 2>/dev/null || true
     return 1
   fi
 }
-
 mic_command() {
   pulse_env
   case "${1:-status}" in
@@ -324,7 +333,11 @@ status_desktop() {
   printf '\n'
   if [ "$running" = 1 ]; then printf '  Desktop     running\n'; else printf '  Desktop     stopped\n'; fi
   if process_running termux-x11; then printf '  X11         running\n'; else printf '  X11         stopped\n'; fi
-  if [ -S "$MODDED_TMP/.X11-unix/X0" ]; then printf '  X11 socket  ok\n'; else printf '  X11 socket  missing\n'; fi
+  if [ -S "$MODDED_TMP/.X11-unix/X0" ]; then
+    if process_running termux-x11; then printf '  X11 socket  ok\n'; else printf '  X11 socket  stale\n'; fi
+  else
+    printf '  X11 socket  missing\n'
+  fi
   if process_running xfce4-session; then printf '  XFCE        running\n'; else printf '  XFCE        stopped\n'; fi
   if process_running Xtigervnc; then printf '  VNC         running on localhost:5901\n'; else printf '  VNC         stopped\n'; fi
   if pulse_running; then printf '  Audio       running\n'; else printf '  Audio       stopped (mu start starts it)\n'; fi
