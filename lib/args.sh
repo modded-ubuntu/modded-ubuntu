@@ -8,7 +8,9 @@ Usage: install.sh [options]
 
   --user NAME          Ubuntu username (lowercase, no spaces)
   --password PASS      Ubuntu password (prompted if omitted)
-  --distro IMAGE       OCI image to install (default: ubuntu:26.04)
+  --mode MODE          source (official Ubuntu) or base (prebuilt image)
+  --base-image REF     OCI image for --mode base
+  --distro IMAGE       OCI image for --mode source (default: ubuntu:26.04)
   --container NAME     proot-distro container name (default: ubuntu)
   --mirror URL         Ubuntu archive mirror (default: azure.archive.ubuntu.com)
   --desktop DE         xfce or lxqt (default: xfce)
@@ -27,6 +29,9 @@ EOF
 parse_install_args() {
   OPT_USER=""
   OPT_PASSWORD=""
+  OPT_MODE="source"
+  OPT_MODE_SET=0
+  OPT_BASE_IMAGE=""
   OPT_DISTRO="ubuntu:26.04"
   OPT_CONTAINER="ubuntu"
   OPT_MIRROR="http://azure.archive.ubuntu.com/ubuntu/"
@@ -44,6 +49,8 @@ parse_install_args() {
     case "$1" in
       --user)     [ $# -ge 2 ] || { err "--user needs a value"; return 1; }; OPT_USER=$2; shift 2 ;;
       --password) [ $# -ge 2 ] || { err "--password needs a value"; return 1; }; OPT_PASSWORD=$2; shift 2 ;;
+      --mode)     [ $# -ge 2 ] || { err "--mode needs a value"; return 1; }; OPT_MODE=$2; OPT_MODE_SET=1; shift 2 ;;
+      --base-image) [ $# -ge 2 ] || { err "--base-image needs a value"; return 1; }; OPT_BASE_IMAGE=$2; shift 2 ;;
       --distro)   [ $# -ge 2 ] || { err "--distro needs a value"; return 1; }; OPT_DISTRO=$2; shift 2 ;;
       --container)[ $# -ge 2 ] || { err "--container needs a value"; return 1; }; OPT_CONTAINER=$2; shift 2 ;;
       --mirror)   [ $# -ge 2 ] || { err "--mirror needs a value"; return 1; }; OPT_MIRROR=$2; shift 2 ;;
@@ -61,6 +68,10 @@ parse_install_args() {
     esac
   done
 
+  case "$OPT_MODE" in
+    source|base) ;;
+    *) err "--mode must be source or base"; return 1 ;;
+  esac
   validate_desktop "$OPT_DESKTOP" || { err "--desktop must be xfce or lxqt"; return 1; }
   validate_display "$OPT_DISPLAY" || { err "--display must be x11, vnc, or both"; return 1; }
   validate_gpu "$OPT_GPU" || { err "--gpu must be off, auto, or virgl"; return 1; }

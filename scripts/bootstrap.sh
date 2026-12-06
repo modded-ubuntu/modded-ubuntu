@@ -13,6 +13,7 @@ MODDED_APPS=${MODDED_APPS:-}
 MODDED_THEMES=${MODDED_THEMES:-1}
 MODDED_RESUME=${MODDED_RESUME:-0}
 MODDED_UPGRADE=${MODDED_UPGRADE:-0}
+MODDED_MODE=${MODDED_MODE:-source}
 
 [ "$(id -u)" -eq 0 ] || { echo "bootstrap.sh must run as root" >&2; exit 1; }
 
@@ -26,33 +27,42 @@ export DEBIAN_FRONTEND=noninteractive
 export TZ=Etc/UTC
 
 echo "== modded-ubuntu bootstrap =="
-echo "user=$MODDED_USER desktop=$MODDED_DESKTOP display=$MODDED_DISPLAY apps=$MODDED_APPS themes=$MODDED_THEMES"
+echo "user=$MODDED_USER mode=$MODDED_MODE desktop=$MODDED_DESKTOP display=$MODDED_DISPLAY apps=$MODDED_APPS themes=$MODDED_THEMES"
 
-MIRROR=${MODDED_APT_MIRROR:-}
-if [ -n "$MIRROR" ]; then
-  if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
-    sed -i "s|http://archive.ubuntu.com/ubuntu/|$MIRROR|g; s|http://security.ubuntu.com/ubuntu/|$MIRROR|g" /etc/apt/sources.list.d/ubuntu.sources
-  fi
-  if [ -f /etc/apt/sources.list ]; then
-    sed -i "s|http://archive.ubuntu.com/ubuntu/|$MIRROR|g; s|http://security.ubuntu.com/ubuntu/|$MIRROR|g" /etc/apt/sources.list
-  fi
+if [ "$MODDED_MODE" = base ] && [ ! -f /etc/modded-ubuntu/base ]; then
+  echo "Base image marker missing; falling back to source mode." >&2
+  MODDED_MODE=source
 fi
 
-apt-get update
+if [ "$MODDED_MODE" = base ]; then
+  echo "Prebuilt base image detected; skipping OS package installation."
+else
+  MIRROR=${MODDED_APT_MIRROR:-}
+  if [ -n "$MIRROR" ]; then
+    if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+      sed -i "s|http://archive.ubuntu.com/ubuntu/|$MIRROR|g; s|http://security.ubuntu.com/ubuntu/|$MIRROR|g" /etc/apt/sources.list.d/ubuntu.sources
+    fi
+    if [ -f /etc/apt/sources.list ]; then
+      sed -i "s|http://archive.ubuntu.com/ubuntu/|$MIRROR|g; s|http://security.ubuntu.com/ubuntu/|$MIRROR|g" /etc/apt/sources.list
+    fi
+  fi
 
-BASE_PACKAGES=(
-  ca-certificates curl wget gnupg sudo locales tzdata
-  dbus dbus-x11 at-spi2-core polkitd
-  x11-utils x11-xserver-utils xdg-utils desktop-file-utils
-  fonts-dejavu-core fonts-noto-core adwaita-icon-theme
-  pulseaudio-utils mesa-utils libgl1-mesa-dri
-)
-DESKTOP_PACKAGES=(xfce4 xfce4-goodies xfce4-terminal thunar)
-VNC_PACKAGES=(tigervnc-standalone-server tigervnc-common tigervnc-tools)
+  apt-get update
 
-apt-get install -y --no-install-recommends "${BASE_PACKAGES[@]}" "${DESKTOP_PACKAGES[@]}" "${VNC_PACKAGES[@]}"
-if [ "$MODDED_DESKTOP" = lxqt ]; then
-  apt-get install -y --no-install-recommends lxqt-core lxqt-session qterminal
+  BASE_PACKAGES=(
+    ca-certificates curl wget gnupg sudo locales tzdata
+    dbus dbus-x11 at-spi2-core polkitd
+    x11-utils x11-xserver-utils xdg-utils desktop-file-utils
+    fonts-dejavu-core fonts-noto-core adwaita-icon-theme
+    pulseaudio-utils mesa-utils libgl1-mesa-dri
+  )
+  DESKTOP_PACKAGES=(xfce4 xfce4-goodies xfce4-terminal thunar)
+  VNC_PACKAGES=(tigervnc-standalone-server tigervnc-common tigervnc-tools)
+
+  apt-get install -y --no-install-recommends "${BASE_PACKAGES[@]}" "${DESKTOP_PACKAGES[@]}" "${VNC_PACKAGES[@]}"
+  if [ "$MODDED_DESKTOP" = lxqt ]; then
+    apt-get install -y --no-install-recommends lxqt-core lxqt-session qterminal
+  fi
 fi
 
 sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || true
@@ -106,6 +116,10 @@ fi
 
 if [ "$MODDED_THEMES" = 1 ]; then
   bash /root/modded-ubuntu/scripts/themes.sh "$MODDED_USER" || echo "warning: theme setup failed"
+fi
+
+if [ "$MODDED_MODE" = base ] && [ -n "$MODDED_APPS" ]; then
+  apt-get update
 fi
 
 if [ -n "$MODDED_APPS" ]; then

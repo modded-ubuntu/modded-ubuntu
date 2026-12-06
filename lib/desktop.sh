@@ -280,6 +280,7 @@ status_desktop() {
   printf 'modded-ubuntu %s\n' "$MODDED_VERSION"
   printf 'container: %s (%s)\n' "$CFG_CONTAINER" "$(container_exists "$CFG_CONTAINER" && printf installed || printf missing)"
   printf 'user: %s\n' "${CFG_USER:-unset}"
+  printf 'mode: %s\n' "${CFG_MODE:-source}"
   printf 'display: %s\n' "$display"
   printf 'gpu: %s\n' "${CFG_GPU:-off}"
 

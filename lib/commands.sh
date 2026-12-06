@@ -29,9 +29,8 @@ main() {
 }
 
 usage() {
+  printf 'modded-ubuntu %s\n\n' "$MODDED_VERSION"
   cat <<'EOF'
-modded-ubuntu 3.0.0
-
 Usage: modded <command> [options]
 
   install     Install or resume the Ubuntu desktop

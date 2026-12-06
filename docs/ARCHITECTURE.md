@@ -63,6 +63,16 @@ modded start
 - Downloads are verified with SHA-256 before extraction.
 - The CLI stores state as simple shell variables. There is no daemon and no database.
 
+
+## Install modes
+
+Version 3.1 has two install sources:
+
+- `source`: official `ubuntu:26.04`, then the full bootstrap.
+- `base`: a minimal prebuilt Ubuntu + XFCE image from `config/base-image`, then the same user, app, and theme steps.
+
+The base image is built by `docker/base.Dockerfile` and `.github/workflows/base-image.yml`. It contains the desktop platform but no user, browser, IDE, media player, or theme pack. The bootstrap detects `/etc/modded-ubuntu/base` and skips the OS package installation. Extra apps trigger a single `apt-get update` before they are installed.
+
 ## Security model
 
 PRoot is not a security boundary. It fakes system calls in user space and shares the Android kernel. The Ubuntu user has passwordless sudo inside the container. Browser sandboxes are adjusted so they start under PRoot. Do not run untrusted desktop applications or X clients and expect host isolation.

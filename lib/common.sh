@@ -13,6 +13,8 @@ MODDED_LOG="$MODDED_STATE_DIR/install.log"
 MODDED_RUN_DIR="${TMPDIR:-/tmp}/modded-ubuntu"
 
 CFG_CONTAINER="ubuntu"
+CFG_MODE="source"
+CFG_BASE_IMAGE=""
 CFG_DISTRO="ubuntu:26.04"
 CFG_MIRROR="http://azure.archive.ubuntu.com/ubuntu/"
 CFG_USER=""
@@ -72,6 +74,8 @@ config_save() {
   ensure_dirs
   {
     printf 'CFG_CONTAINER=%q\n' "$CFG_CONTAINER"
+    printf 'CFG_MODE=%q\n' "$CFG_MODE"
+    printf 'CFG_BASE_IMAGE=%q\n' "$CFG_BASE_IMAGE"
     printf 'CFG_DISTRO=%q\n' "$CFG_DISTRO"
     printf 'CFG_MIRROR=%q\n' "$CFG_MIRROR"
     printf 'CFG_USER=%q\n' "$CFG_USER"

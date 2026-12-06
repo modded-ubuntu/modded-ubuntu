@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.1.0] - 2026-12-06
+
+### Added
+
+- `--mode source|base` for installs. `source` uses official Ubuntu and the full bootstrap; `base` pulls a minimal prebuilt Ubuntu + XFCE image.
+- `--base-image REF` to override the image in `config/base-image`.
+- `docker/base.Dockerfile` and `.github/workflows/base-image.yml` to build and publish the arm64 base to GHCR with provenance and an SBOM.
+- `docs/BASE_IMAGE.md` with build, publish, digest pinning, and test steps.
+- `modded status` now shows the install mode.
+- `modded themes` installs the optional font, icon, wallpaper, and GTK theme pack.
+
+### Changed
+
+- The installer refuses `--mode base` when no image is configured.
+- The bootstrap skips OS package installation when the base image marker is present, and only refreshes apt when extra apps are requested.
+- `modded` reads its version from `VERSION`.
+- `config/base-image` holds the default base reference.
+
+### Notes
+
+- The base image is a platform layer, not a finished distro. It keeps the browser, IDE, media player, desktop, display, and theme choices with the user.
+- `source` remains the default until the first arm64 base image is published and pinned by digest.
+
 ## [3.0.0] - 2026-12-06
 
 This is a full rewrite of the installer and the runtime commands. It replaces the two-phase VNC-only setup with a single, idempotent, Termux:X11-first release.

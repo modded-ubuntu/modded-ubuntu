@@ -15,6 +15,22 @@ export MODDED_SRC
 
 install_main() {
   parse_install_args "$@" || exit 1
+
+  if [ "$OPT_RESUME" = 1 ] && [ "$OPT_MODE_SET" = 0 ]; then
+    config_load
+    OPT_MODE="${CFG_MODE:-source}"
+    [ -z "$OPT_BASE_IMAGE" ] && OPT_BASE_IMAGE="${CFG_BASE_IMAGE:-}"
+  fi
+
+  if [ "$OPT_MODE" = base ]; then
+    if [ -z "$OPT_BASE_IMAGE" ]; then
+      OPT_BASE_IMAGE="$(cat "$MODDED_SRC/config/base-image" 2>/dev/null || true)"
+    fi
+    [ -n "$OPT_BASE_IMAGE" ] ||
+      die "No base image configured. Pass --base-image or set config/base-image."
+    OPT_DISTRO="$OPT_BASE_IMAGE"
+  fi
+
   preflight
   ensure_dirs
 

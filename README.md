@@ -6,7 +6,7 @@
 
 [Ubuntu 26.04 LTS](https://ubuntu.com) · [Termux](https://termux.dev) · [XFCE 4.20](https://xfce.org) · Apache-2.0
 
-![Version](https://img.shields.io/badge/version-3.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.1.0-blue)
 
 </div>
 
@@ -50,6 +50,24 @@ bash install.sh
 ```
 
 The installer asks for an Ubuntu username and password. It then installs the container, XFCE, audio, and the Termux commands. The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
+
+### Install modes
+
+Version 3.1 adds two ways to get the same desktop:
+
+| Mode | What it does |
+|---|---|
+| `source` | Installs official `ubuntu:26.04` and runs the full apt bootstrap. Slower, fully transparent. |
+| `base` | Pulls the minimal prebuilt Ubuntu + XFCE base, then runs the same user, app, and theme steps. Fast. |
+
+The base contains no user, browser, IDE, media player, or theme pack. The installer still asks for those. See [docs/BASE_IMAGE.md](docs/BASE_IMAGE.md).
+
+```bash
+bash install.sh --mode base --yes --user yourname
+bash install.sh --mode source --yes --user yourname
+```
+
+`source` is the default until the arm64 base image is published. Once it is published and pinned in `config/base-image`, `base` can become the default.
 
 For a non-interactive install:
 

@@ -20,6 +20,6 @@ jobs:
         run: shellcheck -x install.sh modded setup.sh remove.sh lib/*.sh scripts/*.sh tests/*.sh
       - name: Version consistency
         run: |
-          test "$(cat VERSION)" = "3.0.0"
-          grep -q "3.0.0" CHANGELOG.md
-          grep -q "3.0.0" README.md
+          test "$(cat VERSION)" = "3.1.0"
+          grep -q "3.1.0" CHANGELOG.md
+          grep -q "3.1.0" README.md

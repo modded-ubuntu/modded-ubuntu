@@ -80,6 +80,25 @@ Use `uiautomator dump /sdcard/window.xml` to inspect the UI hierarchy.
 | Reset and restore | a marker file survives the round trip |
 | Remove | `proot-distro list -q` is empty |
 
+
+## Base image
+
+Build or publish the minimal base with:
+
+```bash
+docker buildx build --platform linux/arm64 \
+  -f docker/base.Dockerfile \
+  -t ghcr.io/modded-ubuntu/base:26.04-xfce --push .
+```
+
+Then test:
+
+```bash
+bash install.sh --mode base --base-image ghcr.io/modded-ubuntu/base:26.04-xfce --yes --user desk
+```
+
+The workflow `.github/workflows/base-image.yml` builds the arm64 image with QEMU and prints the digest. Pin the digest in `config/base-image` after verifying it. See `docs/BASE_IMAGE.md`.
+
 ## Rules
 
 - Do not commit tokens, passwords, SSH keys, or phone backups.

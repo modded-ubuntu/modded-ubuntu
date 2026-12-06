@@ -37,7 +37,7 @@ if container_exists debian; then not_ok 'container_exists rejects debian'; else 
 export MODDED_RUN_DIR="$tmp/run"
 export MODDED_STATE_DIR="$tmp/state"
 mkdir -p "$MODDED_RUN_DIR" "$MODDED_STATE_DIR"
-write_bootstrap_env alice 'secret' xfce x11 'firefox,chromium' 1 0 0 'http://azure.archive.ubuntu.com/ubuntu/'
+write_bootstrap_env alice 'secret' xfce x11 'firefox,chromium' 1 0 0 'http://azure.archive.ubuntu.com/ubuntu/' source
 if grep -q "^MODDED_USER=alice$" "$MODDED_RUN_DIR/bootstrap.env"; then
   ok 'write_bootstrap_env writes the user'
 else

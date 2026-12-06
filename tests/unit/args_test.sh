@@ -36,6 +36,19 @@ assert_eq "$OPT_APPS" '' 'minimal clears apps'
 assert_eq "$OPT_THEMES" '0' 'minimal disables themes'
 assert_eq "$OPT_GPU" 'off' 'minimal disables gpu'
 
+if parse_install_args --mode base --yes; then
+  ok 'parses --mode base'
+else
+  not_ok 'parses --mode base'
+fi
+assert_eq "$OPT_MODE" 'base' 'sets base mode'
+
+if parse_install_args --mode invalid >/dev/null 2>&1; then
+  not_ok 'rejects unknown mode'
+else
+  ok 'rejects unknown mode'
+fi
+
 if parse_install_args --user Alice >/dev/null 2>&1; then
   not_ok 'rejects uppercase username'
 else

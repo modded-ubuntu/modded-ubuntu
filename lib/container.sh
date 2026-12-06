@@ -22,7 +22,7 @@ ensure_mountpoints() {
 }
 
 write_bootstrap_env() {
-  local user=$1 password=$2 desktop=$3 display=$4 apps=$5 themes=$6 resume=$7 upgrade=$8 mirror=$9
+  local user=$1 password=$2 desktop=$3 display=$4 apps=$5 themes=$6 resume=$7 upgrade=$8 mirror=$9 mode=${10}
   ensure_dirs
   umask 077
   {
@@ -35,13 +35,14 @@ write_bootstrap_env() {
     printf 'MODDED_RESUME=%q\n' "$resume"
     printf 'MODDED_UPGRADE=%q\n' "$upgrade"
     printf 'MODDED_APT_MIRROR=%q\n' "$mirror"
+    printf 'MODDED_MODE=%q\n' "$mode"
   } >"$MODDED_RUN_DIR/bootstrap.env"
   chmod 600 "$MODDED_RUN_DIR/bootstrap.env"
 }
 
 bootstrap_container() {
   ensure_mountpoints "$OPT_CONTAINER"
-  write_bootstrap_env "$OPT_USER" "$OPT_PASSWORD" "$OPT_DESKTOP" "$OPT_DISPLAY" "$OPT_APPS" "$OPT_THEMES" "$OPT_RESUME" 0 "$OPT_MIRROR"
+  write_bootstrap_env "$OPT_USER" "$OPT_PASSWORD" "$OPT_DESKTOP" "$OPT_DISPLAY" "$OPT_APPS" "$OPT_THEMES" "$OPT_RESUME" 0 "$OPT_MIRROR" "$OPT_MODE"
   log "Configuring the desktop inside '$OPT_CONTAINER'. This is the long step."
   proot-distro login "$OPT_CONTAINER" \
     --bind "$MODDED_SRC:/root/modded-ubuntu" \
@@ -55,7 +56,7 @@ bootstrap_resume() {
   [ -x "$src/scripts/bootstrap.sh" ] || src="${CFG_SOURCE:-$MODDED_SRC}"
   [ -x "$src/scripts/bootstrap.sh" ] || die "Cannot find scripts in $src"
   ensure_mountpoints "$CFG_CONTAINER"
-  write_bootstrap_env "$CFG_USER" "" "$CFG_DESKTOP" "$CFG_DISPLAY" "$CFG_APPS" "$CFG_THEMES" 1 "$upgrade" "${CFG_MIRROR:-http://azure.archive.ubuntu.com/ubuntu/}"
+  write_bootstrap_env "$CFG_USER" "" "$CFG_DESKTOP" "$CFG_DISPLAY" "$CFG_APPS" "$CFG_THEMES" 1 "$upgrade" "${CFG_MIRROR:-http://azure.archive.ubuntu.com/ubuntu/}" "${CFG_MODE:-source}"
   proot-distro login "$CFG_CONTAINER" \
     --bind "$src:/root/modded-ubuntu" \
     --bind "$MODDED_RUN_DIR:/run/modded-ubuntu" \
