@@ -188,6 +188,8 @@ x11_start() {
     die "The Termux:X11 app is not installed. Install it with: mu x11-apk"
   fi
 
+  mkdir -p "$MODDED_TMP/.X11-unix" 2>/dev/null || true
+  chmod 1777 "$MODDED_TMP/.X11-unix" 2>/dev/null || true
   am force-stop com.termux.x11 >/dev/null 2>&1 || true
   if process_running termux-x11 && [ ! -S "$MODDED_TMP/.X11-unix/X0" ]; then
     log "Replacing a stale X11 server (socket missing)."

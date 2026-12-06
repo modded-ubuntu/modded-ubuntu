@@ -18,6 +18,9 @@ else
   MODDED_TMP="/tmp"
 fi
 MODDED_RUN_DIR="$MODDED_TMP/modded-ubuntu"
+if [ -z "${TMPDIR:-}" ]; then
+  export TMPDIR="$MODDED_TMP"
+fi
 
 CFG_CONTAINER="ubuntu"
 CFG_MODE="source"
