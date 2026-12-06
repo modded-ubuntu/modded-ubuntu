@@ -24,6 +24,8 @@ Usage: install.sh [options]
   --yes                Assume yes for prompts
   --debug              Verbose output
   --help               Show this help
+
+Run without --yes, --apps, or --minimal to choose apps from a menu.
 EOF
 }
 
@@ -38,10 +40,15 @@ parse_install_args() {
   OPT_MIRROR="http://azure.archive.ubuntu.com/ubuntu/"
   OPT_DESKTOP="xfce"
   OPT_DISPLAY="x11"
+  OPT_DISPLAY_SET=0
   OPT_VNC_GEOMETRY="1440x720"
+  OPT_VNC_GEOMETRY_SET=0
   OPT_GPU="off"
+  OPT_GPU_SET=0
   OPT_APPS="firefox,chromium"
+  OPT_APPS_SET=0
   OPT_THEMES=1
+  OPT_THEMES_SET=0
   OPT_MINIMAL=0
   OPT_RESUME=0
   OPT_YES=0
@@ -57,12 +64,12 @@ parse_install_args() {
       --container)[ $# -ge 2 ] || { err "--container needs a value"; return 1; }; OPT_CONTAINER=$2; shift 2 ;;
       --mirror)   [ $# -ge 2 ] || { err "--mirror needs a value"; return 1; }; OPT_MIRROR=$2; shift 2 ;;
       --desktop)  [ $# -ge 2 ] || { err "--desktop needs a value"; return 1; }; OPT_DESKTOP=$2; shift 2 ;;
-      --display)  [ $# -ge 2 ] || { err "--display needs a value"; return 1; }; OPT_DISPLAY=$2; shift 2 ;;
-      --vnc-geometry) [ $# -ge 2 ] || { err "--vnc-geometry needs a value"; return 1; }; OPT_VNC_GEOMETRY=$2; shift 2 ;;
-      --gpu)      [ $# -ge 2 ] || { err "--gpu needs a value"; return 1; }; OPT_GPU=$2; shift 2 ;;
-      --apps)     [ $# -ge 2 ] || { err "--apps needs a value"; return 1; }; OPT_APPS=$2; shift 2 ;;
-      --no-themes) OPT_THEMES=0; shift ;;
-      --minimal)  OPT_MINIMAL=1; OPT_APPS=""; OPT_THEMES=0; OPT_GPU="off"; shift ;;
+      --display)  [ $# -ge 2 ] || { err "--display needs a value"; return 1; }; OPT_DISPLAY=$2; OPT_DISPLAY_SET=1; shift 2 ;;
+      --vnc-geometry) [ $# -ge 2 ] || { err "--vnc-geometry needs a value"; return 1; }; OPT_VNC_GEOMETRY=$2; OPT_VNC_GEOMETRY_SET=1; shift 2 ;;
+      --gpu)      [ $# -ge 2 ] || { err "--gpu needs a value"; return 1; }; OPT_GPU=$2; OPT_GPU_SET=1; shift 2 ;;
+      --apps)     [ $# -ge 2 ] || { err "--apps needs a value"; return 1; }; OPT_APPS=$2; OPT_APPS_SET=1; shift 2 ;;
+      --no-themes) OPT_THEMES=0; OPT_THEMES_SET=1; shift ;;
+      --minimal)  OPT_MINIMAL=1; OPT_APPS=""; OPT_APPS_SET=1; OPT_THEMES=0; OPT_THEMES_SET=1; OPT_GPU="off"; shift ;;
       --resume)   OPT_RESUME=1; shift ;;
       --yes|-y)   OPT_YES=1; shift ;;
       --debug)    OPT_DEBUG=1; shift ;;

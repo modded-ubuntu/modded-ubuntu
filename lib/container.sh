@@ -119,7 +119,7 @@ remove_all() {
   if container_exists "$CFG_CONTAINER"; then
     proot-distro remove "$CFG_CONTAINER"
   fi
-  rm -f "$PREFIX/bin/modded" "$PREFIX/bin/ubuntu"
+  rm -f "$PREFIX/bin/modded" "$PREFIX/bin/mu" "$PREFIX/bin/ubuntu"
   if [ "$purge" = 1 ]; then
     rm -rf "$MODDED_HOME" "$MODDED_CONFIG_DIR" "$MODDED_STATE_DIR" "$MODDED_RUN_DIR"
   fi

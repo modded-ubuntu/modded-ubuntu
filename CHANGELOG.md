@@ -15,6 +15,10 @@
 - `modded logs --copy` copies the installer log with `termux-clipboard-set`.
 - `--vnc-geometry WxH` sets the VNC screen size.
 - `modded gpu auto` enables virgl when `virgl_test_server_android` is installed.
+- Interactive install menu for browser, IDE, media player, and themes. `--yes`, `--apps`, and `--minimal` skip it.
+- `mu` is the short command. `modded` remains an alias.
+- `modded shell` no longer warns about a missing X11 socket directory.
+- `modded doctor` detects the Termux:X11 app correctly on the Termux PTY.
 
 ### Changed
 

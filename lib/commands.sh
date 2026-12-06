@@ -32,7 +32,9 @@ main() {
 usage() {
   printf 'modded-ubuntu %s\n\n' "$MODDED_VERSION"
   cat <<'EOF'
-Usage: modded <command> [options]
+Usage: mu <command> [options]
+
+modded is an alias for mu.
 
   install     Install or resume the Ubuntu desktop
   start       Start the display and desktop session
@@ -78,7 +80,7 @@ cmd_shell() {
   config_load
   require_container
   [ -n "$CFG_USER" ] || die "No user configured. Run: modded install"
-  exec proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-x11 --shared-tmp --redirect-ports -- "${SHELL:-/bin/bash}" -l
+  exec proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-tmp --redirect-ports -- "${SHELL:-/bin/bash}" -l
 }
 
 cmd_doctor() {

@@ -49,7 +49,7 @@ cd modded-ubuntu
 bash install.sh
 ```
 
-The installer asks for an Ubuntu username and password. It then installs the container, XFCE, audio, and the Termux commands. The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
+The installer asks for an Ubuntu username and password. Unless you pass `--yes`, `--apps`, or `--minimal`, it then shows a menu for the browser, IDE, media player, and themes. It installs the container, XFCE, audio, and the Termux commands. The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
 
 ### Install modes
 
@@ -95,6 +95,8 @@ modded status
 ```
 
 ## Commands
+
+`mu` is the short command. Every example also works as `modded`.
 
 | Command | Purpose |
 |---|---|

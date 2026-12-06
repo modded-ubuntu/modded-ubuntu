@@ -114,6 +114,7 @@ install_cli() {
   cp "$src/modded" "$src/VERSION" "$dest/"
   chmod +x "$dest/modded"
   ln -sfn "$dest/modded" "$PREFIX/bin/modded"
+  ln -sfn "$dest/modded" "$PREFIX/bin/mu"
   cat >"$PREFIX/bin/ubuntu" <<EOF
 #!$PREFIX/bin/sh
 exec "$PREFIX/bin/modded" shell "\$@"
@@ -144,11 +145,13 @@ next_steps() {
 
 ${G}Installed.${N}
 
-  modded start      Start the desktop
-  modded status     Show what is running
-  modded doctor     Check the phone and container
-  modded shell      Open the Ubuntu shell
-  modded --help     See every command
+  mu start      Start the desktop
+  mu status     Show what is running
+  mu doctor     Check the phone and container
+  mu shell      Open the Ubuntu shell
+  mu --help     See every command
+
+  modded is an alias for mu.
 
 EOF
 }

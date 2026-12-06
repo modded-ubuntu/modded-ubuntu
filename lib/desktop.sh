@@ -174,7 +174,7 @@ gpu_stop() {
 x11_start() {
   local dpi=${1:-$DPI_DEFAULT} legacy=${2:-0} bgra=${3:-0}
   have termux-x11 || die "termux-x11 is not installed."
-  if ! pm list packages 2>/dev/null | grep -q '^package:com.termux.x11$'; then
+  if ! pm list packages 2>/dev/null | tr -d '\r' | grep -qx 'package:com.termux.x11'; then
     die "The Termux:X11 app is not installed. Install the nightly APK, then run this again."
   fi
 
@@ -195,7 +195,7 @@ x11_start() {
   local ready=0
   for _ in $(seq 1 20); do
     if [ -S "$TMPDIR/.X11-unix/X0" ] &&
-      proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-x11 --shared-tmp -- \
+      proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-tmp -- \
         xdpyinfo -display :0 >/dev/null 2>&1; then
       ready=1
       break
@@ -231,7 +231,7 @@ EOF
   chmod 0755 "$session_script"
 
   setsid proot-distro login "$CFG_CONTAINER" \
-    --user "$CFG_USER" --shared-x11 --shared-tmp --redirect-ports \
+    --user "$CFG_USER" --shared-tmp --redirect-ports \
     "${envs[@]}" -- /bin/sh /tmp/modded-session.sh \
     >"$MODDED_STATE_DIR/session.log" 2>&1 < /dev/null &
   echo $! >"$MODDED_RUN_DIR/session.pid"
@@ -331,7 +331,7 @@ doctor_all() {
     doctor_fail "container '$CFG_CONTAINER' is missing"
   fi
   if have termux-x11; then doctor_ok "termux-x11 package installed"; else doctor_fail "termux-x11 package missing"; fi
-  if pm list packages 2>/dev/null | grep -q '^package:com.termux.x11$'; then
+  if pm list packages 2>/dev/null | tr -d '\r' | grep -qx 'package:com.termux.x11'; then
     doctor_ok "Termux:X11 app installed"
   else
     doctor_fail "Termux:X11 app missing"
