@@ -41,6 +41,7 @@
 - Non-interactive installs require `--password`; the installer no longer generates a password that could be written to the log.
 - The non-interactive default is Firefox only, not Firefox and Chromium.
 - The Termux:X11 `.deb` download picks the device architecture.
+- The installer and commands work in a Termux shell that does not set `TMPDIR`, such as an ADB session.
 
 ### Notes
 

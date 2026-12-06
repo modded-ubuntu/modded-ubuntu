@@ -101,7 +101,7 @@ stop_desktop() {
 
 pulse_env() {
   if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -w "${XDG_RUNTIME_DIR:-/nonexistent}" ]; then
-    export XDG_RUNTIME_DIR="${TMPDIR:-/tmp}"
+    export XDG_RUNTIME_DIR="$MODDED_TMP"
   fi
   mkdir -p "$XDG_RUNTIME_DIR/pulse" 2>/dev/null || true
   chmod 700 "$XDG_RUNTIME_DIR/pulse" 2>/dev/null || true
@@ -189,7 +189,7 @@ x11_start() {
   fi
 
   am force-stop com.termux.x11 >/dev/null 2>&1 || true
-  if process_running termux-x11 && [ ! -S "$TMPDIR/.X11-unix/X0" ]; then
+  if process_running termux-x11 && [ ! -S "$MODDED_TMP/.X11-unix/X0" ]; then
     log "Replacing a stale X11 server (socket missing)."
     pkill -f '^termux-x11' 2>/dev/null || true
     sleep 1
@@ -204,7 +204,7 @@ x11_start() {
 
   local ready=0
   for _ in $(seq 1 20); do
-    if [ -S "$TMPDIR/.X11-unix/X0" ] &&
+    if [ -S "$MODDED_TMP/.X11-unix/X0" ] &&
       proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" --shared-tmp -- \
         xdpyinfo -display :0 >/dev/null 2>&1; then
       ready=1
@@ -230,7 +230,7 @@ session_start() {
     envs+=(-e GALLIUM_DRIVER=virpipe -e MESA_NO_ERROR=1)
   fi
 
-  local session_script="$TMPDIR/modded-session.sh"
+  local session_script="$MODDED_TMP/modded-session.sh"
   cat >"$session_script" <<EOF
 #!/bin/sh
 export XDG_RUNTIME_DIR=/tmp/runtime-$CFG_USER
@@ -322,7 +322,7 @@ status_desktop() {
   printf '\n'
   if [ "$running" = 1 ]; then printf '  Desktop     running\n'; else printf '  Desktop     stopped\n'; fi
   if process_running termux-x11; then printf '  X11         running\n'; else printf '  X11         stopped\n'; fi
-  if [ -S "${TMPDIR:-/tmp}/.X11-unix/X0" ]; then printf '  X11 socket  ok\n'; else printf '  X11 socket  missing\n'; fi
+  if [ -S "$MODDED_TMP/.X11-unix/X0" ]; then printf '  X11 socket  ok\n'; else printf '  X11 socket  missing\n'; fi
   if process_running xfce4-session; then printf '  XFCE        running\n'; else printf '  XFCE        stopped\n'; fi
   if process_running Xtigervnc; then printf '  VNC         running on localhost:5901\n'; else printf '  VNC         stopped\n'; fi
   if pulse_running; then printf '  Audio       running\n'; else printf '  Audio       stopped (mu start starts it)\n'; fi

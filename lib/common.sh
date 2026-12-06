@@ -10,7 +10,14 @@ MODDED_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/modded-ubuntu"
 MODDED_CONFIG="$MODDED_CONFIG_DIR/config"
 MODDED_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/modded-ubuntu"
 MODDED_LOG="$MODDED_STATE_DIR/install.log"
-MODDED_RUN_DIR="${TMPDIR:-/tmp}/modded-ubuntu"
+if [ -n "${TMPDIR:-}" ]; then
+  MODDED_TMP="$TMPDIR"
+elif [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/tmp" ]; then
+  MODDED_TMP="$PREFIX/tmp"
+else
+  MODDED_TMP="/tmp"
+fi
+MODDED_RUN_DIR="$MODDED_TMP/modded-ubuntu"
 
 CFG_CONTAINER="ubuntu"
 CFG_MODE="source"

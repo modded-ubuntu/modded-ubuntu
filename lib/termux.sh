@@ -100,7 +100,7 @@ install_termux_x11() {
   fi
 
   if [ -n "$url" ]; then
-    deb="$TMPDIR/termux-x11-nightly-${arch}.deb"
+    deb="$MODDED_TMP/termux-x11-nightly-${arch}.deb"
     log "Installing the Termux:X11 package for $arch."
     if curl -fL --retry 3 --retry-delay 2 -o "$deb" "$url"; then
       if apt install -y --allow-downgrades "$deb"; then
