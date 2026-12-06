@@ -7,7 +7,7 @@ container_exists() {
 }
 
 require_container() {
-  container_exists "$CFG_CONTAINER" || die "Container '$CFG_CONTAINER' is not installed. Run: modded install"
+  container_exists "$CFG_CONTAINER" || die "Container '$CFG_CONTAINER' is not installed. Run: mu install"
 }
 
 container_configured() {
@@ -48,11 +48,15 @@ write_bootstrap_env() {
 bootstrap_container() {
   ensure_mountpoints "$OPT_CONTAINER"
   write_bootstrap_env "$OPT_USER" "$OPT_PASSWORD" "$OPT_DESKTOP" "$OPT_DISPLAY" "$OPT_APPS" "$OPT_THEMES" "$OPT_RESUME" 0 "$OPT_MIRROR" "$OPT_MODE"
-  log "Configuring the desktop inside '$OPT_CONTAINER'. This is the long step."
-  proot-distro login "$OPT_CONTAINER" \
+  log "Configuring the desktop inside '$OPT_CONTAINER'."
+  if ! proot-distro login "$OPT_CONTAINER" \
     --bind "$MODDED_SRC:/root/modded-ubuntu" \
     --bind "$MODDED_RUN_DIR:/run/modded-ubuntu" \
-    -- /bin/bash /root/modded-ubuntu/scripts/bootstrap.sh
+    -- /bin/bash /root/modded-ubuntu/scripts/bootstrap.sh; then
+    rm -f "$MODDED_RUN_DIR/bootstrap.env"
+    return 1
+  fi
+  rm -f "$MODDED_RUN_DIR/bootstrap.env"
 }
 
 bootstrap_resume() {
@@ -62,14 +66,19 @@ bootstrap_resume() {
   [ -x "$src/scripts/bootstrap.sh" ] || die "Cannot find scripts in $src"
   ensure_mountpoints "$CFG_CONTAINER"
   write_bootstrap_env "$CFG_USER" "" "$CFG_DESKTOP" "$CFG_DISPLAY" "$CFG_APPS" "$CFG_THEMES" 1 "$upgrade" "${CFG_MIRROR:-http://azure.archive.ubuntu.com/ubuntu/}" "${CFG_MODE:-source}"
-  proot-distro login "$CFG_CONTAINER" \
+  if ! proot-distro login "$CFG_CONTAINER" \
     --bind "$src:/root/modded-ubuntu" \
     --bind "$MODDED_RUN_DIR:/run/modded-ubuntu" \
-    -- /bin/bash /root/modded-ubuntu/scripts/bootstrap.sh
+    -- /bin/bash /root/modded-ubuntu/scripts/bootstrap.sh; then
+    rm -f "$MODDED_RUN_DIR/bootstrap.env"
+    return 1
+  fi
+  rm -f "$MODDED_RUN_DIR/bootstrap.env"
 }
 
 update_all() {
   local src="${CFG_SOURCE:-$MODDED_SRC}"
+  if [ ! -d "$src" ]; then src="$MODDED_SRC"; fi
   if [ -d "$src/.git" ]; then
     log "Updating $src..."
     if ! git -C "$src" pull --ff-only; then
@@ -84,26 +93,29 @@ update_all() {
 }
 
 backup_container() {
+  require_container
   local out=${1:-"$HOME/modded-ubuntu-$(date +%Y%m%d-%H%M%S).tar.xz"}
   mkdir -p "$(dirname "$out")"
   log "Backing up '$CFG_CONTAINER' to $out"
   proot-distro backup "$CFG_CONTAINER" --output "$out"
+  log "Backup saved to $out"
   printf '%s\n' "$out"
 }
 
 restore_container() {
   local file=${1:-}
-  [ -n "$file" ] || die "Usage: modded restore FILE"
+  [ -n "$file" ] || die "Usage: mu restore FILE"
   [ -f "$file" ] || die "No such backup: $file"
-  confirm "Restore $file? This replaces the current '$CFG_CONTAINER' container." no ||
-    die "Cancelled."
+  confirm "Restore $file? This replaces the '$CFG_CONTAINER' container. Files inside Ubuntu that are not in the backup will be lost." no ||
+    die "Cancelled. Nothing was changed."
   proot-distro restore "$file"
   notify "modded-ubuntu" "Container restored."
 }
 
 reset_container() {
-  confirm "Reset '$CFG_CONTAINER'? All files inside Ubuntu will be lost." no ||
-    die "Cancelled."
+  require_container
+  confirm "Reset '$CFG_CONTAINER'? Everything inside Ubuntu will be lost. Back up first with: mu backup" no ||
+    die "Cancelled. Nothing was changed."
   proot-distro reset "$CFG_CONTAINER"
   bootstrap_resume 0
   notify "modded-ubuntu" "Container reset."
@@ -111,9 +123,10 @@ reset_container() {
 
 remove_all() {
   local purge=0
-  [ "${1:-}" = "--purge" ] && purge=1
-  confirm "Delete '$CFG_CONTAINER'? All files inside Ubuntu will be lost." no ||
-    die "Cancelled."
+  if [ "${1:-}" = "--purge" ]; then purge=1; fi
+  local message="Delete '$CFG_CONTAINER' and the mu command? Everything inside Ubuntu will be lost."
+  if [ "$purge" = 1 ]; then message="$message The saved settings and logs will also be deleted."; fi
+  confirm "$message" no || die "Cancelled. Nothing was changed."
   stop_desktop --all >/dev/null 2>&1 || true
   rm -f "$HOME/.sound"
   if container_exists "$CFG_CONTAINER"; then
@@ -126,27 +139,70 @@ remove_all() {
   log "Removed."
 }
 
+APP_NAMES=" firefox chromium vscode sublime vlc mpv "
+
+app_supported() {
+  case "$APP_NAMES" in
+    *" $1 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+apps_list() {
+  printf 'Apps you can install\n\n'
+  printf '  firefox    Web browser\n'
+  printf '  chromium   Web browser\n'
+  printf '  vscode     Code editor (VS Code)\n'
+  printf '  sublime    Code editor (Sublime Text)\n'
+  printf '  vlc        Media player\n'
+  printf '  mpv        Media player\n'
+  printf '\nInstall one or more:\n'
+  printf '  mu apps install firefox vlc\n'
+}
+
 apps_command() {
-  local action=${1:-install}
-  shift || true
+  local action=${1:-list}
   case "$action" in
-    install)
-      local apps
-      apps="$(normalize_list "$*")"
-      [ -n "$apps" ] || die "Usage: modded apps install firefox,chromium,..."
-      local src="$MODDED_HOME/src"
-      [ -x "$src/scripts/apps.sh" ] || src="${CFG_SOURCE:-$MODDED_SRC}"
-      proot-distro login "$CFG_CONTAINER" \
-        --bind "$src:/root/modded-ubuntu" \
-        -- /bin/bash /root/modded-ubuntu/scripts/apps.sh "$apps"
+    list|""|--help|-h)
+      apps_list
+      return 0
       ;;
-    list)
-      printf 'firefox chromium vscode sublime vlc mpv\n'
+    install)
+      shift
       ;;
     *)
-      die "Usage: modded apps [install|list] ..."
+      # "mu apps firefox" means "mu apps install firefox".
       ;;
   esac
+
+  local IFS=', '
+  local -a words=() wanted=()
+  local raw existing seen
+  read -ra words <<< "$*"
+
+  for raw in "${words[@]}"; do
+    [ -n "$raw" ] || continue
+    if [ "$raw" = code ]; then raw=vscode; fi
+    app_supported "$raw" || die "Unknown app: $raw. Run: mu apps to see the list."
+    seen=0
+    for existing in "${wanted[@]}"; do
+      if [ "$existing" = "$raw" ]; then seen=1; fi
+    done
+    if [ "$seen" = 0 ]; then wanted+=("$raw"); fi
+  done
+
+  [ "${#wanted[@]}" -gt 0 ] ||
+    die "Name at least one app. Example: mu apps install firefox vlc"
+
+  local apps src
+  apps="$(IFS=,; printf '%s' "${wanted[*]}")"
+  src="$MODDED_HOME/src"
+  [ -x "$src/scripts/apps.sh" ] || src="${CFG_SOURCE:-$MODDED_SRC}"
+  log "Installing: ${wanted[*]}"
+  require_container
+  proot-distro login "$CFG_CONTAINER" \
+    --bind "$src:/root/modded-ubuntu" \
+    -- /bin/bash /root/modded-ubuntu/scripts/apps.sh "$apps"
 }
 
 themes_command() {
@@ -164,6 +220,6 @@ gpu_command() {
     auto)     CFG_GPU=auto; config_save; log "GPU set to auto. Restart the desktop." ;;
     off)      CFG_GPU=off; config_save; log "GPU disabled. Restart the desktop." ;;
     status)   printf 'GPU: %s\n' "$CFG_GPU" ;;
-    *) die "Usage: modded gpu [on|auto|off|status]" ;;
+    *) die "Usage: mu gpu [on|auto|off|status]" ;;
   esac
 }

@@ -71,12 +71,12 @@ Use `uiautomator dump /sdcard/window.xml` to inspect the UI hierarchy.
 
 | Test | Evidence |
 |---|---|
-| Fresh install | `modded install --yes --minimal` exits 0 |
+| Fresh install | `mu install --yes --minimal --user test --password testpass` exits 0 |
 | Idempotent install | second run exits 0 without reinstalling |
 | X11 desktop | screenshot shows the XFCE panel |
 | Audio | `pactl info` shows AAudio and the TCP server |
-| Doctor | `modded doctor` exits 0 |
-| Backup | `modded backup` creates a readable archive |
+| Doctor | `mu doctor` exits 0 |
+| Backup | `mu backup` creates a readable archive |
 | Reset and restore | a marker file survives the round trip |
 | Remove | `proot-distro list -q` is empty |
 
@@ -94,7 +94,7 @@ docker buildx build --platform linux/arm64 \
 Then test:
 
 ```bash
-bash install.sh --mode base --base-image ghcr.io/modded-ubuntu/base:26.04-xfce --yes --user desk
+bash install.sh --mode base --base-image ghcr.io/modded-ubuntu/base:26.04-xfce --yes --user desk --password testpass
 ```
 
 The workflow `.github/workflows/base-image.yml` builds the arm64 image with QEMU and prints the digest. Pin the digest in `config/base-image` after verifying it. See `docs/BASE_IMAGE.md`.

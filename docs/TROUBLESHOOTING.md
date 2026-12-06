@@ -3,11 +3,29 @@
 Start with these two commands:
 
 ```bash
-modded doctor
-modded logs
+mu doctor
+mu logs
 ```
 
-`modded doctor` checks Android, Termux, proot-distro, the container, X11, audio, and the tools inside Ubuntu. `modded logs` shows the installer log. The session log is at `~/.local/state/modded-ubuntu/session.log`.
+`mu doctor` checks Android, Termux, proot-distro, the container, X11, audio, and the tools inside Ubuntu. It ends with a "What to do" list when it finds a problem. `mu logs` shows the installer log. The session log is at `~/.local/state/modded-ubuntu/session.log`.
+
+## The installer stopped
+
+Read the last lines. They name the log file and the command to continue. The full log is also available with:
+
+```bash
+mu logs
+```
+
+Fix the cause, then run:
+
+```bash
+bash install.sh --resume --yes --user yourname --password 'your password'
+```
+
+If the Ubuntu user already exists, you can leave out `--password`.
+
+Nothing appears while you type a password. That is normal.
 
 ## The install stops with signal 9 or "Process completed"
 
@@ -23,17 +41,17 @@ With ADB:
 adb shell settings put global settings_enable_monitor_phantom_procs false
 ```
 
-Also exempt Termux and Termux:X11 from battery optimisation. Keep the Termux wake lock on while the desktop runs. `modded start` takes one automatically.
+Also exempt Termux and Termux:X11 from battery optimisation. Keep the Termux wake lock on while the desktop runs. `mu start` takes one automatically.
 
 ## The install is slow
 
 The first install downloads the Ubuntu image and the XFCE packages. Expect 20 to 60 minutes on a phone and a normal connection. The installer writes progress to `~/.local/state/modded-ubuntu/install.log`.
 
-If the connection drops, the install continues. Reconnect and run:
+If the connection drops, the install stops. Reconnect, then run:
 
 ```bash
-modded status
-modded install --resume --yes --user yourname
+mu status
+mu install --resume --yes --user yourname
 ```
 
 ## Termux:X11 shows a black screen
@@ -41,8 +59,8 @@ modded install --resume --yes --user yourname
 Check the basics:
 
 ```bash
-modded doctor
-modded status
+mu doctor
+mu status
 ```
 
 The X11 socket should exist:
@@ -54,22 +72,22 @@ ls -l "$TMPDIR/.X11-unix"
 If only the cursor is visible, the Termux:X11 app and the `termux-x11-nightly` package are probably from different nightly builds. Reinstall the matching package and restart:
 
 ```bash
-modded install --resume --yes --user yourname
-modded stop
-modded start
+mu install --resume --yes --user yourname
+mu stop
+mu start
 ```
 
 If the socket is missing, read `~/.local/state/modded-ubuntu/x11.log`. If the socket exists but the screen stays black, restart with the compatibility drawing mode:
 
 ```bash
-modded stop
-modded start --legacy
+mu stop
+mu start --legacy
 ```
 
 If the colours are swapped, use:
 
 ```bash
-modded start --force-bgra
+mu start --force-bgra
 ```
 
 Make sure the Termux:X11 app and the `termux-x11-nightly` package come from the same nightly. Update both, then restart.
@@ -84,14 +102,14 @@ Check the Termux side:
 
 ```bash
 pulseaudio --kill
-modded start
+mu start
 pactl info
 ```
 
 `pactl info` should show `Server Name: pulseaudio` and an `AAudio_sink` default sink. Inside Ubuntu:
 
 ```bash
-modded shell
+mu shell
 pactl info
 ```
 
@@ -108,7 +126,7 @@ It should be `tcp:127.0.0.1:4713`.
 The default setup has no microphone source. Android also needs the `RECORD_AUDIO` permission. Load one with:
 
 ```bash
-modded mic on
+mu mic on
 ```
 
 If that fails, grant the microphone permission to Termux:API and try again.
@@ -118,7 +136,7 @@ If that fails, grant the microphone permission to Termux:API and try again.
 The installer sets `MOZ_FAKE_NO_SANDBOX=1` and `MOZ_SHM_NO_SEALS=1` in `/etc/profile.d/90-modded-ubuntu.sh`. Check that the file is loaded:
 
 ```bash
-modded shell
+mu shell
 echo "$MOZ_FAKE_NO_SANDBOX"
 ```
 
@@ -129,7 +147,7 @@ If it is empty, open a new shell. If tabs still crash, check free memory and clo
 The XtraDeb package is required because the Ubuntu package is a snap stub. Check:
 
 ```bash
-modded shell
+mu shell
 apt-cache policy chromium
 ```
 
@@ -140,7 +158,7 @@ If no candidate exists for your Ubuntu release, Chromium is not available from X
 The installer refreshes the desktop database after app installs. If you installed something yourself, run:
 
 ```bash
-modded shell
+mu shell
 sudo update-desktop-database /usr/share/applications
 xfce4-panel --restart
 ```
@@ -150,7 +168,7 @@ xfce4-panel --restart
 Ubuntu 26.04 may use `sudo-rs`. The installer writes a NOPASSWD rule for the desktop user. If you changed the user or the rule, recreate it:
 
 ```bash
-modded shell
+mu shell
 sudo visudo -f /etc/sudoers.d/90-modded-ubuntu
 ```
 
@@ -168,7 +186,7 @@ By default VNC listens on `localhost` only. Forward the port over ADB:
 adb forward tcp:5901 tcp:5901
 ```
 
-Then connect a VNC viewer to `127.0.0.1:5901`. To listen on the local network, run `modded start --display vnc --lan` and use a strong password.
+Then connect a VNC viewer to `127.0.0.1:5901`. To listen on the local network, run `mu start --display vnc --lan` and use a strong password.
 
 ## A 32-bit device is missing apps
 
@@ -187,7 +205,7 @@ Remove cached images and unused packages:
 
 ```bash
 proot-distro clear-cache
-modded shell
+mu shell
 sudo apt-get autoremove
 sudo apt-get clean
 ```
@@ -195,12 +213,12 @@ sudo apt-get clean
 ## Start over without losing a backup
 
 ```bash
-modded backup ~/ubuntu-backup.tar.xz
-modded reset
+mu backup ~/ubuntu-backup.tar.xz
+mu reset
 ```
 
 To restore:
 
 ```bash
-modded restore ~/ubuntu-backup.tar.xz
+mu restore ~/ubuntu-backup.tar.xz
 ```

@@ -36,6 +36,20 @@ assert_eq "$OPT_APPS" '' 'minimal clears apps'
 assert_eq "$OPT_THEMES" '0' 'minimal disables themes'
 assert_eq "$OPT_GPU" 'off' 'minimal disables gpu'
 
+if parse_install_args --yes; then
+  ok 'parses defaults'
+else
+  not_ok 'parses defaults'
+fi
+assert_eq "$OPT_APPS" 'firefox' 'defaults to firefox only'
+
+if parse_install_args --apps 'vlc mpv' --yes; then
+  ok 'parses space-separated apps'
+else
+  not_ok 'parses space-separated apps'
+fi
+assert_eq "$OPT_APPS" 'vlc,mpv' 'accepts space-separated apps'
+
 if parse_install_args --mode base --yes; then
   ok 'parses --mode base'
 else

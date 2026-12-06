@@ -18,20 +18,33 @@ assert_eq() {
 
 OPT_THEMES=1
 OPT_THEMES_SET=0
-choose_options <<< $'1\n4\n4\nn' >/dev/null
+choose_options <<< $'1\n4\n4\nn\n' >/dev/null
 assert_eq "$OPT_APPS" 'firefox' 'browser only'
 assert_eq "$OPT_THEMES" '0' 'themes off'
 
 OPT_THEMES=1
 OPT_THEMES_SET=0
-choose_options <<< $'3\n2\n3\ny' >/dev/null
+choose_options <<< $'3\n2\n3\ny\n' >/dev/null
 assert_eq "$OPT_APPS" 'firefox,chromium,vscode,vlc,mpv' 'both browsers, vscode, both players'
 assert_eq "$OPT_THEMES" '1' 'themes on'
 
 OPT_THEMES=1
 OPT_THEMES_SET=0
-choose_options <<< $'\n\n\n\n' >/dev/null
+choose_options <<< $'\n\n\n\n\n' >/dev/null
 assert_eq "$OPT_APPS" 'firefox' 'defaults to firefox'
 assert_eq "$OPT_THEMES" '1' 'defaults to themes on'
+
+OPT_THEMES=1
+OPT_THEMES_SET=0
+choose_options <<< $'9\nfirefox\n4\n4\nn\n' >/dev/null
+assert_eq "$OPT_APPS" 'firefox' 're-asks after invalid input'
+
+OPT_THEMES=1
+OPT_THEMES_SET=0
+if choose_options <<< $'q\n' >/dev/null; then
+  not_ok 'cancel stops the setup'
+else
+  ok 'cancel stops the setup'
+fi
 
 if [ "$fail" -ne 0 ]; then exit 1; fi

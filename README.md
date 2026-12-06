@@ -20,7 +20,7 @@ Modded Ubuntu installs a complete Ubuntu desktop inside Termux with `proot-distr
 - Optional VNC mode for a laptop or tablet on the same network.
 - PulseAudio through AAudio, with a SLES fallback and a TCP bridge.
 - Optional virgl acceleration with `virgl_test_server_android`.
-- `modded doctor`, `update`, `backup`, `restore`, `reset`, `remove`, and `logs`.
+- `mu doctor`, `mu update`, `mu backup`, `mu restore`, `mu reset`, `mu remove`, and `mu logs`.
 - Firefox and Chromium wrappers that work under PRoot.
 - Themed fonts, icons, wallpapers, and GTK themes, with checksums.
 
@@ -35,9 +35,11 @@ Modded Ubuntu installs a complete Ubuntu desktop inside Termux with `proot-distr
 | Display app | Termux:X11 nightly for the default mode |
 | VNC client | Optional, for `--display vnc` |
 
-### Install the Termux:X11 app
+### Termux:X11 app
 
-Download the nightly APK from the [Termux:X11 releases](https://github.com/termux/termux-x11/releases/tag/nightly). Use the universal APK. If Termux came from GitHub, the `sharedUid` APK avoids CPU deprioritisation when X11 is fullscreen. The installer downloads the `.deb` from the same nightly tag, because a mismatched app and package can show only a cursor.
+The desktop opens in the [Termux:X11](https://github.com/termux/termux-x11/releases/tag/nightly) app. The installer checks for it before the long download. If it is missing, the installer opens the download page and waits for you to install the universal APK.
+
+You can also install it first. If Termux came from GitHub, the `sharedUid` APK avoids CPU deprioritisation when X11 is fullscreen. The installer downloads the matching `.deb` from the same nightly tag, because a mismatched app and package can show only a cursor.
 
 ## Install
 
@@ -49,7 +51,18 @@ cd modded-ubuntu
 bash install.sh
 ```
 
-The installer asks for an Ubuntu username and password. Unless you pass `--yes`, `--apps`, or `--minimal`, it then shows a menu for the browser, IDE, media player, and themes. It installs the container, XFCE, audio, and the Termux commands. The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
+The installer asks four things:
+
+1. An Ubuntu username. Press Enter for `ubuntu`.
+2. A password, typed twice. Nothing shows while you type; that is normal.
+3. A browser, a code editor, and a media player. Press Enter for Firefox, no editor, and no player.
+4. Whether to install themes and wallpapers. Press Enter for yes.
+
+It then checks for the Termux:X11 app, installs the container, XFCE, audio, and the `mu` command. The first install takes 20 to 60 minutes. If it stops, the last lines tell you the log path and the exact command to resume.
+
+Rerunning the installer on a finished install only refreshes the commands; it does not touch the container.
+
+The default Ubuntu mirror is `azure.archive.ubuntu.com`; pass `--mirror URL` to use another archive.
 
 ### Install modes
 
@@ -63,8 +76,8 @@ Version 3.1 adds two ways to get the same desktop:
 The base contains no user, browser, IDE, media player, or theme pack. The installer still asks for those. See [docs/BASE_IMAGE.md](docs/BASE_IMAGE.md).
 
 ```bash
-bash install.sh --mode base --yes --user yourname
-bash install.sh --mode source --yes --user yourname
+bash install.sh --mode base --yes --user yourname --password 'your password'
+bash install.sh --mode source --yes --user yourname --password 'your password'
 ```
 
 `source` is the default until the arm64 base image is published. Once it is published and pinned in `config/base-image`, `base` can become the default.
@@ -84,14 +97,14 @@ bash install.sh --yes --user yourname --password 'your password' --minimal
 ## Start the desktop
 
 ```bash
-modded start
+mu start
 ```
 
-With Termux:X11, the desktop opens in the X11 app at the phone's resolution. `modded start --display vnc` starts a VNC server on `localhost:5901` instead. For remote access, forward the port over ADB or pass `--lan` and use a VNC client.
+With Termux:X11, the desktop opens in the X11 app at the phone's resolution. `mu start --display vnc` starts a VNC server on `localhost:5901` instead. For remote access, forward the port over ADB or pass `--lan` and use a VNC client.
 
 ```bash
-modded stop
-modded status
+mu stop
+mu status
 ```
 
 ## Commands
@@ -100,28 +113,29 @@ modded status
 
 | Command | Purpose |
 |---|---|
-| `modded install` | Install or resume the Ubuntu desktop |
-| `modded start` | Start X11 and the XFCE session |
-| `modded start --display vnc` | Start VNC instead |
-| `modded stop` | Stop the desktop session |
-| `modded status` | Show container, display, audio, GPU, and disk state |
-| `modded shell` | Open a shell in Ubuntu |
-| `modded doctor` | Check the phone and the container |
-| `modded update` | Pull the latest scripts and re-apply them |
-| `modded backup [file]` | Archive the container |
-| `modded restore FILE` | Restore a container archive |
-| `modded reset` | Reinstall the container from scratch |
-| `modded remove` | Delete the container and the Termux commands |
-| `modded apps install LIST` | Install `firefox`, `chromium`, `vscode`, `sublime`, `vlc`, or `mpv` |
-| `modded themes` | Install fonts, icons, wallpapers, and GTK themes |
-| `modded gpu on` | Enable virgl and restart the desktop |
-| `modded gpu auto` | Enable virgl when `virgl_test_server_android` is available |
-| `modded mic on` | Load the microphone source |
-| `modded x11-apk` | Open the Termux:X11 nightly download page |
-| `modded logs` | Show the installer log |
-| `modded logs --copy` | Copy the last 200 log lines to the clipboard |
+| `mu install` | Install or resume the Ubuntu desktop |
+| `mu start` | Start X11 and the XFCE session |
+| `mu start --display vnc` | Start VNC instead |
+| `mu stop` | Stop the desktop session |
+| `mu status` | Show container, display, audio, GPU, and disk state |
+| `mu shell` | Open a shell in Ubuntu |
+| `mu doctor` | Check the phone and the container, with fixes |
+| `mu update` | Pull the latest scripts and re-apply them |
+| `mu backup [file]` | Archive the container |
+| `mu restore FILE` | Restore a container archive |
+| `mu reset` | Reinstall the container from scratch |
+| `mu remove` | Delete the container and the Termux commands |
+| `mu apps` | List the apps you can add |
+| `mu apps install firefox vlc` | Install one or more apps: `firefox`, `chromium`, `vscode`, `sublime`, `vlc`, `mpv` |
+| `mu themes` | Install fonts, icons, wallpapers, and GTK themes |
+| `mu gpu on` | Enable virgl (restart after) |
+| `mu gpu auto` | Enable virgl when `virgl_test_server_android` is available |
+| `mu mic on` | Load the microphone source |
+| `mu x11-apk` | Open the Termux:X11 nightly download page |
+| `mu logs` | Show the installer log |
+| `mu logs --copy` | Copy the last 200 log lines to the clipboard |
 
-Run `modded install --help` for every install flag.
+Run `mu install --help` for every install flag.
 
 ## Audio
 
@@ -130,14 +144,14 @@ The installer starts PulseAudio in Termux, loads an AAudio sink, and exposes it 
 If audio stops after an Android update, run:
 
 ```bash
-modded stop
-modded start
+mu stop
+mu start
 ```
 
 Then check:
 
 ```bash
-modded shell
+mu shell
 pactl info
 ```
 
@@ -147,18 +161,18 @@ GPU acceleration is off by default because it is device dependent. On Adreno dev
 
 ```bash
 pkg install virglrenderer-android
-modded gpu on
-modded restart
+mu gpu on
+mu restart
 ```
 
 Verify inside Ubuntu:
 
 ```bash
-modded shell
+mu shell
 glxinfo -B
 ```
 
-The renderer should contain `virgl`. If the desktop becomes unstable, run `modded gpu off` and restart.
+The renderer should contain `virgl`. If the desktop becomes unstable, run `mu gpu off` and restart.
 
 ## Android settings
 
@@ -168,18 +182,18 @@ Long-running PRoot sessions can be killed by Android's phantom process killer. O
 adb shell settings put global settings_enable_monitor_phantom_procs false
 ```
 
-Also exempt Termux and Termux:X11 from battery optimisation, and keep Termux's wake lock active while the desktop runs. `modded start` takes a wake lock automatically.
+Also exempt Termux and Termux:X11 from battery optimisation, and keep Termux's wake lock active while the desktop runs. `mu start` takes a wake lock automatically.
 
 ## Update, backup, and remove
 
 ```bash
-modded update
-modded backup ~/ubuntu-backup.tar.xz
-modded restore ~/ubuntu-backup.tar.xz
-modded remove
+mu update
+mu backup ~/ubuntu-backup.tar.xz
+mu restore ~/ubuntu-backup.tar.xz
+mu remove
 ```
 
-`modded backup` uses `proot-distro backup`. Keep backups outside the container. `modded remove --purge` also deletes the saved config and logs.
+`mu backup` uses `proot-distro backup`. Keep backups outside the container. `mu remove --purge` also deletes the saved config and logs.
 
 ## Upgrading from 2.x
 
@@ -188,7 +202,7 @@ Version 3 uses a new container layout and a new CLI. Back up anything important 
 ```bash
 cd modded-ubuntu
 git pull
-bash install.sh --yes --user yourname
+bash install.sh --user yourname
 ```
 
 See [docs/MIGRATION.md](docs/MIGRATION.md) for details.
@@ -198,8 +212,8 @@ See [docs/MIGRATION.md](docs/MIGRATION.md) for details.
 Start with:
 
 ```bash
-modded doctor
-modded logs
+mu doctor
+mu logs
 ```
 
 Common fixes are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).

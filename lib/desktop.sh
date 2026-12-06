@@ -34,7 +34,7 @@ start_desktop() {
   if [ "$gpu" = auto ]; then
     if have virgl_test_server_android; then gpu=virgl; else gpu=off; fi
   fi
-  [ -n "${CFG_USER:-}" ] || die "No user configured. Run: modded install"
+  [ -n "${CFG_USER:-}" ] || die "No user configured. Run: mu install"
 
   [ "$no_audio" = 1 ] || pulse_start
   if [ "$gpu" = virgl ]; then
@@ -50,7 +50,12 @@ start_desktop() {
   fi
 
   notify "modded-ubuntu" "Desktop started ($display)."
-  log "Desktop started. Use 'modded status' to inspect it."
+  if [ "$display" != vnc ]; then
+    log "Desktop started. Open Termux:X11 to see it."
+  fi
+  if [ "$display" != x11 ]; then
+    log "VNC is listening on localhost:5901. Forward it with: adb forward tcp:5901 tcp:5901"
+  fi
 }
 
 
@@ -139,9 +144,14 @@ pulse_stop() {
   have pulseaudio && pulseaudio --kill >/dev/null 2>&1 || true
 }
 
+pulse_running() {
+  pulse_env
+  have pactl && pactl info >/dev/null 2>&1
+}
+
 pulse_status() {
   pulse_env
-  if have pactl && pactl info >/dev/null 2>&1; then
+  if pulse_running; then
     pactl info 2>/dev/null | grep -E 'Server Name|Default Sink|Default Source' || true
   else
     printf 'PulseAudio: not running\n'
@@ -173,9 +183,9 @@ gpu_stop() {
 
 x11_start() {
   local dpi=${1:-$DPI_DEFAULT} legacy=${2:-0} bgra=${3:-0}
-  have termux-x11 || die "termux-x11 is not installed."
-  if ! pm list packages 2>/dev/null | tr -d '\r' | grep -qx 'package:com.termux.x11'; then
-    die "The Termux:X11 app is not installed. Install the nightly APK, then run this again."
+  have termux-x11 || die "The termux-x11 package is missing. Run: pkg install x11-repo termux-x11-nightly"
+  if ! x11_app_installed; then
+    die "The Termux:X11 app is not installed. Install it with: mu x11-apk"
   fi
 
   am force-stop com.termux.x11 >/dev/null 2>&1 || true
@@ -265,87 +275,163 @@ mic_command() {
   pulse_env
   case "${1:-status}" in
     on)
+      if ! pulse_running; then
+        log "Audio is not running. Starting it now."
+        pulse_start || die "Could not start audio. Start the desktop with: mu start"
+      fi
       if pactl load-module module-sles-source >/dev/null 2>&1; then
-        log "Microphone source loaded. Grant RECORD_AUDIO to Termux:API."
+        log "Microphone on. Allow microphone access for Termux:API if Android asks."
       else
-        warn "Could not load module-sles-source. Check the Termux:API microphone permission."
+        warn "Could not turn on the microphone. Check that Termux:API has the microphone permission."
       fi
       ;;
     off)
-      pactl unload-module module-sles-source >/dev/null 2>&1 || true
+      if pulse_running; then
+        pactl unload-module module-sles-source >/dev/null 2>&1 || true
+        log "Microphone off."
+      else
+        log "Audio is not running."
+      fi
       ;;
     status)
-      pactl list short sources 2>/dev/null || true
+      if pulse_running; then
+        pactl list short sources 2>/dev/null || true
+      else
+        printf 'Audio is not running. Start it with: mu start\n'
+      fi
       ;;
     *)
-      die "Usage: modded mic [on|off|status]"
+      die "Usage: mu mic [on|off|status]"
       ;;
   esac
 }
 
 status_desktop() {
-  local display="${CFG_DISPLAY:-x11}"
-  printf 'modded-ubuntu %s\n' "$MODDED_VERSION"
-  printf 'container: %s (%s)\n' "$CFG_CONTAINER" "$(container_exists "$CFG_CONTAINER" && printf installed || printf missing)"
-  printf 'user: %s\n' "${CFG_USER:-unset}"
-  printf 'mode: %s\n' "${CFG_MODE:-source}"
-  printf 'display: %s\n' "$display"
-  printf 'gpu: %s\n' "${CFG_GPU:-off}"
-
-  if process_running termux-x11; then printf 'X11 server: running\n'; else printf 'X11 server: stopped\n'; fi
-  if [ -S "${TMPDIR:-/tmp}/.X11-unix/X0" ]; then printf 'X11 socket: ok\n'; else printf 'X11 socket: missing\n'; fi
-  if process_running xfce4-session; then printf 'XFCE session: running\n'; else printf 'XFCE session: stopped\n'; fi
-  if process_running Xtigervnc; then printf 'VNC: running (localhost:5901 via adb forward)\n'; else printf 'VNC: stopped\n'; fi
-  if process_running virgl_test_server_android; then printf 'virgl: running\n'; else printf 'virgl: stopped\n'; fi
-  pulse_status
-  if container_exists "$CFG_CONTAINER"; then
-    proot-distro ps 2>/dev/null | grep -F "$CFG_CONTAINER" || true
+  local display="${CFG_DISPLAY:-x11}" installed=missing running=0
+  if container_exists "$CFG_CONTAINER"; then installed=installed; fi
+  if process_running termux-x11 || process_running Xtigervnc || process_running xfce4-session; then
+    running=1
   fi
-  printf 'free: %s MB\n' "$(free_space_mb "$HOME")"
+
+  printf 'mu %s\n\n' "$MODDED_VERSION"
+  printf '  Container   %s (%s)\n' "$CFG_CONTAINER" "$installed"
+  printf '  User        %s\n' "${CFG_USER:-unset}"
+  printf '  Mode        %s\n' "${CFG_MODE:-source}"
+  printf '  Display     %s\n' "$display"
+  printf '  GPU         %s\n' "${CFG_GPU:-off}"
+  printf '\n'
+  if [ "$running" = 1 ]; then printf '  Desktop     running\n'; else printf '  Desktop     stopped\n'; fi
+  if process_running termux-x11; then printf '  X11         running\n'; else printf '  X11         stopped\n'; fi
+  if [ -S "${TMPDIR:-/tmp}/.X11-unix/X0" ]; then printf '  X11 socket  ok\n'; else printf '  X11 socket  missing\n'; fi
+  if process_running xfce4-session; then printf '  XFCE        running\n'; else printf '  XFCE        stopped\n'; fi
+  if process_running Xtigervnc; then printf '  VNC         running on localhost:5901\n'; else printf '  VNC         stopped\n'; fi
+  if pulse_running; then printf '  Audio       running\n'; else printf '  Audio       stopped (mu start starts it)\n'; fi
+  printf '  Disk        %s MB free\n' "$(free_space_mb "$HOME")"
+
+  printf '\n'
+  if [ "$installed" = missing ]; then
+    printf 'Ubuntu is not installed. Run: mu install\n'
+  elif [ "$running" = 1 ]; then
+    printf 'The desktop is running.\n'
+  else
+    printf 'The desktop is stopped. Start it with: mu start\n'
+  fi
+  if [ "$installed" = installed ] && [ "$display" != vnc ] && ! x11_app_installed; then
+    printf 'The Termux:X11 app is missing. Install it with: mu x11-apk\n'
+  fi
 }
 
 doctor_all() {
   local failures=0 warnings=0
-  doctor_ok()   { printf '  ok   %s\n' "$*"; }
-  doctor_warn() { printf '  warn %s\n' "$*"; warnings=$((warnings + 1)); }
-  doctor_fail() { printf '  FAIL %s\n' "$*"; failures=$((failures + 1)); }
+  local -a hints=()
+  doctor_ok()   { printf '  %sok%s    %s\n' "$G" "$N" "$*"; }
+  doctor_note() { printf '  %snote%s  %s\n' "$C" "$N" "$*"; warnings=$((warnings + 1)); }
+  doctor_warn() { printf '  %swarn%s  %s\n' "$Y" "$N" "$*"; warnings=$((warnings + 1)); }
+  doctor_fail() { printf '  %sFAIL%s  %s\n' "$R" "$N" "$*"; failures=$((failures + 1)); }
+  hint() {
+    local h
+    for h in "${hints[@]}"; do
+      if [ "$h" = "$1" ]; then return 0; fi
+    done
+    hints+=("$1")
+  }
 
-  printf 'modded-ubuntu doctor\n'
-  printf 'device\n'
-  doctor_ok "Android $(android_release) (SDK $(android_sdk)), $(device_model), $(device_abi)"
-  local free_mb
+  printf 'mu doctor %s\n\nPhone\n' "$MODDED_VERSION"
+
+  local sdk release model arch free_mb pdv
+  sdk="$(android_sdk)"
+  release="$(android_release)"
+  model="$(device_model)"
+  arch="$(device_abi)"
+
+  if [ "$sdk" -ge 24 ] 2>/dev/null; then
+    doctor_ok "Android $release (SDK $sdk), $model, $arch"
+  else
+    doctor_fail "Android $release is too old (SDK $sdk). Android 7.0 or newer is required."
+    hint "Use a device with Android 7.0 or newer."
+  fi
+
   free_mb="$(free_space_mb "$HOME")"
   if [ -n "$free_mb" ] && [ "$free_mb" -ge 3000 ]; then
     doctor_ok "${free_mb} MB free in \$HOME"
   else
-    doctor_fail "Only ${free_mb:-?} MB free in \$HOME; need at least 3000 MB"
+    doctor_fail "Only ${free_mb:-unknown} MB free in \$HOME. At least 3000 MB is needed."
+    hint "Free at least 3 GB: delete old backups or apps, then run mu doctor again."
   fi
-  if have proot-distro && version_ge "$(proot_distro_version)" 5.0.0; then
-    doctor_ok "proot-distro $(proot_distro_version)"
+
+  pdv=""
+  if have proot-distro; then pdv="$(proot_distro_version)"; fi
+  if [ -n "$pdv" ] && version_ge "$pdv" 5.0.0; then
+    doctor_ok "proot-distro $pdv"
   else
-    doctor_fail "proot-distro 5.0+ is required"
+    doctor_fail "proot-distro 5.0 or newer is required."
+    hint "Install it: pkg install proot-distro"
   fi
+
+  if [ "${CFG_DISPLAY:-x11}" = vnc ]; then
+    doctor_ok "VNC display selected; the Termux:X11 app is optional"
+  else
+    if have termux-x11; then
+      doctor_ok "termux-x11 package installed"
+    else
+      doctor_fail "termux-x11 package missing"
+      hint "Install it: pkg install x11-repo termux-x11-nightly"
+    fi
+    if x11_app_installed; then
+      doctor_ok "Termux:X11 app installed"
+    else
+      doctor_fail "Termux:X11 app missing"
+      hint "Install the Termux:X11 app: mu x11-apk"
+    fi
+  fi
+
+  if have termux-notification && have termux-clipboard-set; then
+    doctor_ok "Termux:API commands available"
+  else
+    doctor_note "Termux:API is not installed; notifications and log copy are limited"
+    hint "Install the Termux:API app, then run: pkg install termux-api"
+  fi
+
+  if ! have pulseaudio; then
+    doctor_fail "PulseAudio is not installed"
+    hint "Install it: pkg install pulseaudio"
+  elif pulse_running; then
+    doctor_ok "PulseAudio is running"
+  else
+    doctor_note "PulseAudio is not running; mu start starts it"
+  fi
+
+  printf '\nDesktop\n'
   if container_exists "$CFG_CONTAINER"; then
     doctor_ok "container '$CFG_CONTAINER' exists"
   else
     doctor_fail "container '$CFG_CONTAINER' is missing"
-  fi
-  if have termux-x11; then doctor_ok "termux-x11 package installed"; else doctor_fail "termux-x11 package missing"; fi
-  if pm list packages 2>/dev/null | tr -d '\r' | grep -qx 'package:com.termux.x11'; then
-    doctor_ok "Termux:X11 app installed"
-  else
-    doctor_fail "Termux:X11 app missing"
-  fi
-  pulse_env
-  if have pulseaudio && pactl info >/dev/null 2>&1; then
-    doctor_ok "PulseAudio is running"
-  else
-    doctor_warn "PulseAudio is not running"
+    hint "Install the desktop: mu install"
   fi
 
-  printf 'container\n'
   if [ -z "${CFG_USER:-}" ]; then
-    doctor_fail "no Ubuntu user configured"
+    doctor_fail "no Ubuntu user is configured"
+    hint "Finish the setup: mu install"
   elif container_exists "$CFG_CONTAINER"; then
     local checks
     checks="$(proot-distro login "$CFG_CONTAINER" --user "$CFG_USER" -- sh -c '
@@ -354,15 +440,32 @@ doctor_all() {
       command -v pactl >/dev/null && echo pactl
       command -v xdg-open >/dev/null && echo xdg-open
     ' 2>/dev/null || true)"
+    local item
     for item in xfce4-session dbus-run-session pactl xdg-open; do
       if printf '%s\n' "$checks" | grep -qx "$item"; then
         doctor_ok "$item present"
       else
-        doctor_warn "$item missing in container"
+        doctor_warn "$item missing in the container"
+        hint "Re-run the desktop setup: mu install --resume --yes --user $CFG_USER"
       fi
     done
   fi
 
-  printf '\n%d failure(s), %d warning(s)\n' "$failures" "$warnings"
+  printf '\n'
+  if [ "$failures" -eq 0 ] && [ "$warnings" -eq 0 ]; then
+    printf '%sNo problems found.%s\n' "$G" "$N"
+  elif [ "$failures" -eq 0 ]; then
+    printf 'No failures. %d note(s).\n' "$warnings"
+  else
+    printf '%s%d failure(s), %d note(s).%s\n' "$R" "$failures" "$warnings" "$N"
+  fi
+
+  if [ "${#hints[@]}" -gt 0 ]; then
+    printf '\nWhat to do\n'
+    local h
+    for h in "${hints[@]}"; do
+      printf '  - %s\n' "$h"
+    done
+  fi
   [ "$failures" -eq 0 ]
 }

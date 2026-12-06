@@ -21,13 +21,13 @@ git pull
 bash remove.sh
 ```
 
-`remove.sh` is now a wrapper around `modded remove`. If the old version is still present, run the old removal path once, then delete `$PREFIX/bin/ubuntu`.
+`remove.sh` is now a wrapper around `mu remove`. If the old version is still present, run the old removal path once, then delete `$PREFIX/bin/ubuntu`.
 
 ## 3. Install version 3
 
 ```bash
 git pull
-bash install.sh --yes --user yourname
+bash install.sh --user yourname
 ```
 
 Use `--minimal` for a smaller install, or pass `--apps firefox,chromium` to add applications.
@@ -52,17 +52,17 @@ Adjust the path inside the archive. Do not copy `/etc`, `/usr`, or `/var` from t
 ## 5. Check the new install
 
 ```bash
-modded doctor
-modded start
+mu doctor
+mu start
 ```
 
 ## What changed
 
 - `ubuntu` is still the container name, but v3 creates a fresh rootfs from `ubuntu:26.04`.
-- `vncstart` and `vncstop` are replaced by `modded start` and `modded stop`.
+- `vncstart` and `vncstop` are replaced by `mu start` and `mu stop`.
 - `gui.sh` and `user.sh` are replaced by `install.sh` and `bootstrap.sh`.
 - `remove.sh` is a compatibility wrapper.
-- The old `distro/` helpers were removed. Use `modded apps install` instead.
+- The old `distro/` helpers were removed. Use `mu apps install` instead.
 
 ## Rolling back
 

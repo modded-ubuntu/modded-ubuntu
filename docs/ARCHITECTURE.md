@@ -19,7 +19,7 @@ Termux
     install modded and ubuntu in $PREFIX/bin
     write ~/.config/modded-ubuntu/config
 
-modded start
+mu start
   pulse_start (AAudio, TCP bridge)
   gpu_start (optional virgl)
   x11_start (Termux:X11 and socket)
@@ -58,7 +58,7 @@ modded start
 
 - X11 is the default because it avoids the VNC viewer, password, localhost port, and frame encoding. VNC remains for remote access.
 - The container is ordinary Ubuntu from Docker Hub. The desktop is applied by `bootstrap.sh`, not baked into a custom image, so users can inspect and change it.
-- Packages are installed in one apt transaction. The installer does not upgrade the whole system unless `modded update` asks for it.
+- Packages are installed in one apt transaction. The installer does not upgrade the whole system unless `mu update` asks for it.
 - The script never deletes the `hicolor` icon theme. Missing fallback icons break applications across the desktop.
 - Downloads are verified with SHA-256 before extraction.
 - The CLI stores state as simple shell variables. There is no daemon and no database.

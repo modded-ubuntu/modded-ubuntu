@@ -46,12 +46,14 @@ proot_distro_version() {
 }
 
 phantom_advice() {
-  local value
+  local value sdk
+  sdk="$(android_sdk)"
+  [ "$sdk" -ge 31 ] 2>/dev/null || return 0
   value="$(settings get global settings_enable_monitor_phantom_procs 2>/dev/null || true)"
   case "$value" in
     null|1|'')
-      warn "Android 12+ may kill long-running proot sessions (signal 9)."
-      warn "Enable Developer options -> Disable child process restrictions, or run:"
+      warn "Android may kill a long-running desktop session (signal 9)."
+      warn "Turn on Developer options -> Disable child process restrictions, or run:"
       warn "  adb shell settings put global settings_enable_monitor_phantom_procs false"
       ;;
   esac
@@ -88,30 +90,43 @@ ensure_termux_packages() {
 }
 
 install_termux_x11() {
-  local api url deb
+  local api arch assets url deb
   api="https://api.github.com/repos/termux/termux-x11/releases/tags/nightly"
-  url="$(curl -fsSL "$api" 2>/dev/null | grep -o 'https://[^"]*termux-x11-nightly-[^"]*\.deb' | head -n1 || true)"
-  if [ -n "$url" ]; then
-    deb="$TMPDIR/termux-x11-nightly.deb"
-    log "Installing the Termux:X11 package from the nightly release."
-    if curl -fL --retry 3 --retry-delay 2 -o "$deb" "$url"; then
-      apt install -y --allow-downgrades "$deb" || warn "Could not install the nightly Termux:X11 package."
-      rm -f "$deb"
-      return
-    fi
+  arch="$(dpkg --print-architecture 2>/dev/null || uname -m)"
+  assets="$(curl -fsSL "$api" 2>/dev/null | grep -o 'https://[^"]*termux-x11-nightly-[^"]*\.deb' || true)"
+  url="$(printf '%s\n' "$assets" | grep -F -- "-${arch}.deb" | head -n1 || true)"
+  if [ -z "$url" ]; then
+    url="$(printf '%s\n' "$assets" | head -n1 || true)"
   fi
-  warn "Could not resolve the nightly Termux:X11 package; falling back to pkg."
+
+  if [ -n "$url" ]; then
+    deb="$TMPDIR/termux-x11-nightly-${arch}.deb"
+    log "Installing the Termux:X11 package for $arch."
+    if curl -fL --retry 3 --retry-delay 2 -o "$deb" "$url"; then
+      if apt install -y --allow-downgrades "$deb"; then
+        rm -f "$deb"
+        return 0
+      fi
+      warn "The downloaded Termux:X11 package did not install."
+    else
+      warn "Could not download the Termux:X11 package."
+    fi
+    rm -f "$deb"
+  fi
+
+  warn "Trying the Termux package instead."
   pkg install -y termux-x11-nightly
 }
-
 install_cli() {
   local src=${1:-$MODDED_SRC}
   ensure_dirs
   local dest="$MODDED_HOME/src"
-  rm -rf "${dest:?}/lib" "${dest:?}/scripts" "${dest:?}/config" "${dest:?}/modded" "${dest:?}/VERSION"
   mkdir -p "$dest"
-  cp -R "$src/lib" "$src/scripts" "$src/config" "$dest/"
-  cp "$src/modded" "$src/VERSION" "$dest/"
+  if [ "$(CDPATH='' cd -- "$src" && pwd -P)" != "$(CDPATH='' cd -- "$dest" && pwd -P)" ]; then
+    rm -rf "${dest:?}/lib" "${dest:?}/scripts" "${dest:?}/config" "${dest:?}/modded" "${dest:?}/VERSION" "${dest:?}/install.sh"
+    cp -R "$src/lib" "$src/scripts" "$src/config" "$dest/"
+    cp "$src/modded" "$src/install.sh" "$src/VERSION" "$dest/"
+  fi
   chmod +x "$dest/modded"
   ln -sfn "$dest/modded" "$PREFIX/bin/modded"
   ln -sfn "$dest/modded" "$PREFIX/bin/mu"
@@ -140,18 +155,3 @@ write_config() {
   config_save
 }
 
-next_steps() {
-  cat <<EOF
-
-${G}Installed.${N}
-
-  mu start      Start the desktop
-  mu status     Show what is running
-  mu doctor     Check the phone and container
-  mu shell      Open the Ubuntu shell
-  mu --help     See every command
-
-  modded is an alias for mu.
-
-EOF
-}

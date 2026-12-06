@@ -52,4 +52,19 @@ fi
 assert_eq "$(display_number x11)" ':0' 'display_number maps x11 to :0'
 assert_eq "$(display_number vnc)" ':1' 'display_number maps vnc to :1'
 
+if app_supported firefox && app_supported mpv; then
+  ok 'app_supported accepts known apps'
+else
+  not_ok 'app_supported accepts known apps'
+fi
+if app_supported code; then
+  not_ok 'app_supported rejects aliases'
+else
+  ok 'app_supported rejects aliases'
+fi
+case "$(apps_list)" in
+  *firefox*"mu apps install"*) ok 'apps_list names apps and the install command' ;;
+  *) not_ok 'apps_list names apps and the install command' ;;
+esac
+
 if [ "$fail" -ne 0 ]; then exit 1; fi

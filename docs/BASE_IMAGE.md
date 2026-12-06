@@ -55,9 +55,9 @@ On a phone with Termux:
 ```bash
 git clone https://github.com/modded-ubuntu/modded-ubuntu.git
 cd modded-ubuntu
-bash install.sh --mode base --yes --user yourname
-modded doctor
-modded start
+bash install.sh --mode base --yes --user yourname --password 'your password'
+mu doctor
+mu start
 ```
 
 `--mode base` uses `config/base-image`, or `--base-image REF` if you pass one. If the image does not exist yet, the install fails at the pull step. Use `--mode source` until the image is published.

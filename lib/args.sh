@@ -4,28 +4,34 @@
 
 install_usage() {
   cat <<'EOF'
-Usage: install.sh [options]
+Usage: bash install.sh [options]
 
-  --user NAME          Ubuntu username (lowercase, no spaces)
-  --password PASS      Ubuntu password (prompted if omitted)
-  --mode MODE          source (official Ubuntu) or base (prebuilt image)
-  --base-image REF     OCI image for --mode base
-  --distro IMAGE       OCI image for --mode source (default: ubuntu:26.04)
-  --container NAME     proot-distro container name (default: ubuntu)
-  --mirror URL         Ubuntu archive mirror (default: azure.archive.ubuntu.com)
-  --desktop DE         xfce (default, the supported desktop)
+Run it with no options for the guided setup. The installer asks for a
+username, a password, and what to install.
+
+  --user NAME          Ubuntu username (default: ubuntu)
+  --password PASS      Ubuntu password (asked if omitted)
+  --minimal            Desktop only: no extra apps, themes, or GPU
+  --yes                Do not ask; use the defaults
+  --resume             Continue an interrupted install
+  --help               Show this help
+
+Advanced
+  --apps LIST          Apps to install, comma or space separated:
+                       firefox, chromium, vscode, sublime, vlc, mpv
+  --no-themes          Skip themes, fonts, icons, and wallpapers
+  --mode MODE          source (default) or base (prebuilt image)
+  --base-image REF     Image for --mode base
+  --distro IMAGE       Image for --mode source (default: ubuntu:26.04)
+  --container NAME     Container name (default: ubuntu)
+  --mirror URL         Ubuntu mirror (default: azure.archive.ubuntu.com)
+  --desktop DE         xfce (the supported desktop)
   --display MODE       x11, vnc, or both (default: x11)
   --vnc-geometry WxH   VNC screen size (default: 1440x720)
   --gpu MODE           off, auto, or virgl (default: off)
-  --apps LIST          Comma-separated apps: firefox,chromium,vscode,sublime,vlc,mpv
-  --no-themes          Skip fonts, icons, wallpapers, and GTK themes
-  --minimal            XFCE only; no extra apps, themes, or GPU
-  --resume             Continue an interrupted install
-  --yes                Assume yes for prompts
   --debug              Verbose output
-  --help               Show this help
 
-Run without --yes, --apps, or --minimal to choose apps from a menu.
+With --yes, pass --password too unless the container already has the user.
 EOF
 }
 
@@ -45,7 +51,7 @@ parse_install_args() {
   OPT_VNC_GEOMETRY_SET=0
   OPT_GPU="off"
   OPT_GPU_SET=0
-  OPT_APPS="firefox,chromium"
+  OPT_APPS="firefox"
   OPT_APPS_SET=0
   OPT_THEMES=1
   OPT_THEMES_SET=0
@@ -91,12 +97,13 @@ parse_install_args() {
   [ -n "$OPT_MIRROR" ] || { err "--mirror cannot be empty"; return 1; }
 
   if [ -n "$OPT_USER" ]; then
-    validate_username "$OPT_USER" || { err "Invalid username: $OPT_USER"; return 1; }
+    validate_username "$OPT_USER" || { err "Invalid username: $OPT_USER. Use lowercase letters, digits, underscores, or hyphens."; return 1; }
   fi
   if [ -n "$OPT_PASSWORD" ] && [[ "$OPT_PASSWORD" == *$'\n'* ]]; then
     err "Password cannot contain a newline"; return 1
   fi
 
+  OPT_APPS="$(printf '%s' "$OPT_APPS" | tr ' ' ',')"
   OPT_APPS="$(normalize_list "$OPT_APPS")"
   return 0
 }

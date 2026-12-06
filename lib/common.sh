@@ -3,6 +3,7 @@
 
 MODDED_SRC="${MODDED_SRC:-$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)}"
 MODDED_VERSION="$(cat "$MODDED_SRC/VERSION" 2>/dev/null || printf 'unknown')"
+TERMUX_X11_URL="https://github.com/termux/termux-x11/releases/tag/nightly"
 
 MODDED_HOME="${MODDED_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/modded-ubuntu}"
 MODDED_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/modded-ubuntu"
@@ -22,7 +23,7 @@ CFG_DISPLAY="x11"
 CFG_VNC_GEOMETRY="1440x720"
 CFG_GPU="off"
 CFG_THEMES="1"
-CFG_APPS="firefox,chromium"
+CFG_APPS="firefox"
 CFG_SOURCE=""
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -39,6 +40,13 @@ die()  { err "$*"; exit 1; }
 
 
 have() { command -v "$1" >/dev/null 2>&1; }
+
+step() { printf '\n%s==>%s %s\n' "$B" "$N" "$*"; }
+
+x11_app_installed() {
+  { pm list packages 2>/dev/null; cmd package list packages 2>/dev/null; } |
+    tr -d '\r' | grep -qx 'package:com.termux.x11'
+}
 
 
 is_termux() {
